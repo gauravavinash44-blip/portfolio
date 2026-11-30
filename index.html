@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./assets/portfolio-assistant/portfolio-assistant.css?v=17">
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="stylesheet" href="./assets/craft/craft-tokens.css?v=3">
-  <link rel="stylesheet" href="./assets/craft/craft.css?v=88">
+  <link rel="stylesheet" href="./assets/craft/craft.css?v=89">
   <link rel="stylesheet" href="./assets/craft/wallpapers/wallpapers.css?v=5">
   <link rel="stylesheet" href="./assets/craft/live-wallpaper.css?v=1">
   <link rel="stylesheet" href="./assets/craft/playground.css?v=18">
@@ -41,6 +41,33 @@
   <link rel="stylesheet" href="./assets/craft/liquid-glass.css?v=4">
 </head>
 <body>
+  <!-- Opening loader: "Gaurav Design" intro, once per visit, Craft mode only. Runs in its own layer and opens with a circle. -->
+  <script>
+  (function(){
+    try{
+      var q=new URLSearchParams(location.search), sty=q.get('intro')||'glass';
+      if(!document.documentElement.classList.contains('ga-craft')) return;
+      if(sty==='off' || (!q.get('intro') && sessionStorage.getItem('gd-intro-seen')==='1')) return;
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches && !q.get('intro')) return;
+      sessionStorage.setItem('gd-intro-seen','1');
+    }catch(e){ return; }
+    var cover=document.createElement('div'); cover.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#0f0e0c';
+    var fr=document.createElement('iframe'); fr.title=''; fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
+    fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:transparent;color-scheme:normal';
+    document.body.appendChild(cover); document.body.appendChild(fr);
+    window.__gdIntroPending=true;
+    var revealed=false; function reveal(){ if(revealed)return; revealed=true; window.__gdIntroPending=false; dispatchEvent(new Event('gd-intro-reveal')); }
+    function gone(){ reveal(); if(cover.parentNode)cover.parentNode.removeChild(cover); if(fr.parentNode)fr.parentNode.removeChild(fr); }
+    addEventListener('message',function(e){
+      if(e.source!==fr.contentWindow)return;
+      if(e.data==='gd-intro-ready'&&cover.parentNode)cover.parentNode.removeChild(cover);
+      if(e.data==='gd-intro-reveal')reveal();
+      if(e.data==='gd-intro-done')gone();
+    });
+    fr.src='intro.html?style='+encodeURIComponent(sty)+'&ring='+encodeURIComponent(q.get('ring')||'dots');
+    setTimeout(gone,12000); /* never block the site if something goes wrong */
+  })();
+  </script>
   <div id="root"></div>
   <noscript>
     <main style="max-width:640px;margin:48px auto;padding:0 24px;font:16px/1.6 system-ui,sans-serif;color:#16181d">
@@ -167,7 +194,7 @@
   <script src="./assets/craft/playground.js?v=17"></script>
   <script src="./assets/craft/search.js?v=15"></script>
   <script src="./assets/craft/booking.js?v=3"></script>
-  <script src="./app.js?v=121"></script>
+  <script src="./app.js?v=122"></script>
   <script src="./assets/craft/case-sheet.js?v=5"></script>
   <script src="./assets/design-playground/design-playground.js?v=14"></script>
   <script src="./assets/portfolio-assistant/portfolio-assistant.js?v=7"></script>

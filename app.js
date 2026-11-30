@@ -1183,7 +1183,19 @@
       mq.addEventListener("change", on);
       return () => mq.removeEventListener("change", on);
     }, []);
-    useEffect(() => { C.motion.enter(stageRef.current, { delay: 300 }); }, []);
+    useEffect(() => {
+      const st = stageRef.current, go = (d) => C.motion.enter(st, { delay: d });
+      /* With the opening loader on top, hold the cards back (wallpaper only) and play the entrance
+         as the loader's circle opens, so visitors see the cards arrive instead of a finished board. */
+      if (window.__gdIntroPending) {
+        st.setAttribute("data-await-intro", "");
+        const onReveal = () => { st.removeAttribute("data-await-intro"); go(60); };
+        window.addEventListener("gd-intro-reveal", onReveal, { once: true });
+        return () => window.removeEventListener("gd-intro-reveal", onReveal);
+      }
+      go(300);
+      return undefined;
+    }, []);
     useEffect(() => {
       try { window.localStorage.setItem(CRAFT_WP_KEY, wallpaper); } catch (err) { /* ignore */ }
       preloadWallpaper(nextWallpaper(wallpaper));

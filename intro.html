@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gaurav Avinash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;background:transparent}
+/* the real site sits underneath; this is a stand-in */
+#site{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#0f0e0c}
+#site .tag{font:500 13px Inter;color:#8a867f;letter-spacing:.02em}
+#site .big{font:600 clamp(20px,3vw,34px) Inter;letter-spacing:-.02em}
+#loader{position:fixed;inset:0;overflow:hidden;background:#0f0e0c;will-change:transform}
+.abs{position:absolute}
+.letter{font-weight:500;line-height:1;transform:translate(-50%,-50%);white-space:nowrap;color:#fff}
+.dot{border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+.ring{border-radius:50%;border:1px solid rgba(255,255,255,.06);transform:translate(-50%,-50%);left:50%;top:50%}
+.rB{border-radius:50%;border:1px solid rgba(15,14,12,.07);transform:translate(-50%,-50%);left:50%;top:50%}
+.row{left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;white-space:nowrap}
+/* ===== Craft styles (?style=glass | orb | flow; "plain" = the original black and cream) ===== */
+#bg,#shade,#glow{position:absolute;inset:0;pointer-events:none}
+#bg{background:#0d0c10 center/cover no-repeat;transform:scale(1.08)}
+#shade{background:#0b0a0e}
+.craft #bRow{padding:10px 18px 10px 12px;border-radius:999px;
+  background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.02) 100%),rgba(60,48,60,.22);
+  -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.03);backdrop-filter:blur(10px) saturate(1.8) brightness(1.03);
+  border:1px solid rgba(255,255,255,.3);box-shadow:0 18px 50px rgba(10,10,20,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.craft #bWord{color:#fff!important;text-shadow:0 1px 2px rgba(20,10,24,.35),0 0 12px rgba(20,10,24,.25)}
+.craft #dRow{padding:6px 16px 6px 6px;border-radius:999px;
+  background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.02) 100%),rgba(60,48,60,.22);
+  -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.03);backdrop-filter:blur(10px) saturate(1.8) brightness(1.03);
+  border:1px solid rgba(255,255,255,.3);box-shadow:0 18px 50px rgba(10,10,20,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.craft #dTile{background:#fff!important;border-radius:50%!important}
+.craft #dTxt{color:#fff!important;text-shadow:0 1px 2px rgba(20,10,24,.35),0 0 12px rgba(20,10,24,.25)}
+.craft #caret{background:#fff!important}
+.craft .rB{border-color:rgba(255,255,255,.14)}
+/* glow orb (ElevenLabs-like): soft multi-colour light that breathes, pulses on each letter, blooms at the flash */
+#flow canvas{display:block;width:100%;height:100%}
+/* welcome ring: a glass ring (search-bar glass) with a band of light travelling round it */
+#wGlass,#wShine{position:absolute;inset:0;border-radius:50%;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8.5px));
+          mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8.5px))}
+#wGlass{background:linear-gradient(155deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.08) 45%,rgba(255,255,255,.03) 100%),rgba(60,48,60,.22);
+  -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);backdrop-filter:blur(10px) saturate(1.8) brightness(1.06);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.38),0 6px 18px rgba(10,10,20,.18)}
+#wDots .wd{position:absolute;left:50%;top:50%;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+#wShine{background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,0) 210deg,rgba(255,255,255,.55) 285deg,rgba(255,255,255,.95) 318deg,rgba(255,255,255,0) 345deg);mix-blend-mode:screen}
+#orb{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:conic-gradient(from 0deg,#3b5bff,#8a4dff,#e5508f,#ff8a3d,#ffc05a,#38c6ff,#3b5bff);-webkit-mask-image:radial-gradient(circle,#000 38%,transparent 72%);mask-image:radial-gradient(circle,#000 38%,transparent 72%);opacity:0}
+#orbCore{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);filter:blur(10px);opacity:0}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div id="bg"></div><div id="flow" class="abs" style="inset:0"></div><div id="orb"></div><div id="orbCore"></div><div id="shade"></div>
+  <div id="sA" class="abs" style="inset:0"></div>
+  <div id="sB" class="abs" style="inset:0"></div>
+  <div id="sD" class="abs" style="inset:0"></div>
+</div>
+<script src="assets/craft/resonance-bg.js?v=2"></script>
+<script>
+const G='M190.198 105.184C185.011 100.567 178.527 97.1043 170.746 94.7957C162.965 92.1986 155.328 90.9 147.836 90.9C139.478 90.9 131.842 92.4871 124.925 95.6614C118.009 98.5471 111.957 102.731 106.77 108.214C101.871 113.409 97.9807 119.757 95.0989 127.26C92.2171 134.763 90.7763 142.843 90.7763 151.5C90.7763 160.157 92.3612 168.237 95.5312 175.74C98.7012 183.243 103.024 189.736 108.499 195.219C113.975 200.413 120.315 204.597 127.519 207.771C135.012 210.657 142.937 212.1 151.294 212.1C161.092 212.1 170.025 210.08 178.094 206.04C186.163 201.711 193.08 195.94 198.843 188.726H172.907V128.126H284V224.22C277.372 236.051 269.447 246.873 260.225 256.684C251.004 266.207 240.629 274.431 229.102 281.357C217.863 288.283 205.615 293.621 192.359 297.373C179.103 301.124 165.415 303 151.294 303C130.545 303 110.949 299.104 92.5053 291.313C74.0619 283.521 57.9239 272.844 44.0913 259.281C30.5469 245.719 19.7402 229.703 11.6712 211.234C3.89041 192.766 0 172.854 0 151.5C0 130.723 3.74632 111.1 11.239 92.6314C18.7316 74.1628 28.962 58.1471 41.93 44.5843C55.1862 30.7329 70.7478 19.9114 88.6149 12.12C106.77 4.04 126.222 0 146.971 0C163.109 0 177.086 1.58714 188.901 4.76142C200.716 7.93572 210.659 11.5429 218.728 15.5829C228.237 20.2 236.162 25.25 242.502 30.7328L190.198 105.184Z';
+const D='M308 410V121H388.379C415.607 121 439.793 124.033 460.938 130.099C482.372 136.165 500.331 145.264 514.814 157.396C529.586 169.528 540.738 184.693 548.269 202.891C556.09 220.8 560 241.597 560 265.283C560 288.97 556.09 309.912 548.269 328.109C540.738 346.019 529.586 361.039 514.814 373.171C500.331 385.303 482.372 394.546 460.938 400.901C439.793 406.967 415.607 410 388.379 410H308ZM400.545 327.676C422.269 327.676 439.069 322.621 450.945 312.511C462.821 302.112 468.759 286.37 468.759 265.283C468.759 244.197 462.821 228.599 450.945 218.489C439.069 208.379 422.269 203.324 400.545 203.324V327.676Z';
+
+const q=new URLSearchParams(location.search);
+const RATE=+(q.get('rate')||1), LOOP=q.has('loop');
+const STY=q.get('style')||'glass', CRAFT=STY!=='plain';
+const RING=q.get('ring')||'dots';   /* welcome ring: dots (matches the opening) or glass */
+if(CRAFT)document.body.classList.add('craft','s-'+STY);
+/* the wallpaper this visitor will land on (same setting the dashboard reads) */
+let WP='fuji';try{const v=localStorage.getItem('ga-craft-wallpaper');if(['fuji','dike','barley','film','meadow','streak'].includes(v))WP=v}catch(e){}
+/* on the comparison page (loop) there's no site underneath: show the sharp wallpaper as a stand-in */
+if(LOOP)document.documentElement.style.background=`#222 url(assets/craft/wallpapers/${WP}-1440.jpg) 48% 30%/cover no-repeat`;
+let uid=0;
+function logoSVG(fill,dy,w){const id='c'+(uid++);
+  return `<svg viewBox="0 0 560 303" style="width:${w};display:block"><defs><clipPath id="${id}"><rect x="308" y="0" width="252" height="303"/></clipPath></defs><path d="${G}" fill="${fill}"/><g clip-path="url(#${id})"><g class="ld" transform="translate(0 ${dy})"><path d="${D}" fill="${fill}"/><path d="${D}" transform="translate(0 -313)" fill="${fill}"/></g></g></svg>`}
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eout=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=2.2,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x, vis=(el,on)=>{el.style.display=on?'':'none'};
+const type=(s,x)=>s.slice(0,Math.round(s.length*cl(x)));
+
+/* ---------- sizes: follow the screen, within limits ---------- */
+const V={};
+function sizes(){
+  const W=innerWidth,H=innerHeight;
+  V.W=W;V.H=H;V.cx=W/2;V.cy=H/2;
+  V.big=cl(W*0.016,18,24);         // scattered letters (was 30-56)
+  V.small=cl(W*0.011,13,15);       // "Gaurav" word, like card labels
+  V.dot=cl(W*0.0032,4,5);
+  V.logo=cl(W*0.022,28,34);         // logo width, a touch under the top-bar GD badge
+  V.name=cl(W*0.012,15,17);        // "Gaurav Avinash", like card titles
+  V.txt=cl(W*0.0105,14,15);        // welcome line, like body text
+  V.tile=cl(W*0.022,28,32);
+  // scatter spread: design space is 960x600 around centre
+  V.sx=(W*.30)/330; V.sy=(H*.30)/185;   // design space reaches ~±330 x ±185: spread over the middle 60%
+  V.u=V.small/28;                  // word-dot spacing scale
+  const c=document.createElement('canvas').getContext('2d');c.font=`500 ${V.small}px Inter`;
+  const tot=c.measureText(NAME).width;let acc=0;V.ww=tot;
+  V.wx=NAME.split('').map(ch=>{const w=c.measureText(ch).width;const x=-tot/2+acc+w/2;acc+=w;return x});
+  $('bLogo').style.width=V.logo+'px';$('bWord').style.fontSize=V.name+'px';$('bRow').style.gap=(V.logo*.2)+'px';
+  $('bWord').style.minWidth=(V.name*7.4)+'px';
+  $('dTxt').style.fontSize=V.txt+'px';$('dTile').style.width=$('dTile').style.height=V.tile+'px';$('dTile').style.borderRadius=(V.tile*.29)+'px';
+  $('dRow').style.gap=(V.tile*.32)+'px';$('caret').style.height=(V.txt*1.05)+'px';
+  if(CRAFT){const bd=cl(W*.024,30,34), rg=bd+22;
+    $('wBadge').style.width=$('wBadge').style.height=bd+'px';$('wBadgeWrap').style.width=$('wBadgeWrap').style.height=rg+'px';
+    $('wDot').style.width=$('wDot').style.height=V.dot*2+'px';
+    $('wLabel').style.fontSize=cl(W*.009,12,13)+'px';$('wTitle').style.fontSize=cl(W*.012,16,17)+'px';
+    if(!$('wDots').childNodes.length)$('wDots').innerHTML=Array.from({length:12},()=>'<div class="wd"></div>').join('');
+    [...$('wDots').children].forEach(d=>{d.style.width=d.style.height=(V.dot+.5)+'px'});
+    if(RING==='dots'){$('wGlass').style.display=$('wShine').style.display='none'}else $('wDots').style.display='none';
+    if(!$('wTitle').childNodes.length)$('wTitle').innerHTML=[..."Gaurav's portfolio"].map(c=>`<span style="display:inline-block">${c===' '?'&nbsp;':c}</span>`).join('');}
+  [...document.querySelectorAll('.ring,.rB')].forEach((r,i)=>{const k=r.dataset.i;const d=(Math.min(W,H)*.28)+k*Math.min(W,H)*.15;r.style.width=r.style.height=d+'px'});
+}
+const NAME="Gaurav", POP=0.06, JUMP=0.05;
+
+/* ---------- Scene A: tap tap tap ---------- */
+const A=$('sA');
+const BL=[
+ {ch:'G',kf:[[0.00,-180,-70],[0.60,-145,0],[1.12,-180,30]],c:1.25},
+ {ch:'a',kf:[[0.60,130,-125],[0.84,85,-125]],c:1.29},
+ {ch:'u',kf:[[0.72,-50,125]],c:1.33},
+ {ch:'r',kf:[[0.82,245,90]],c:1.37},
+ {ch:'a',kf:[[0.92,140,0]],c:1.41},
+ {ch:'v',kf:[[1.02,300,-75],[1.14,280,-50]],c:1.45},
+];
+const FD=[
+ {kf:[[0.00,-25,-100]],g:1.35},{kf:[[0.62,-120,140]],g:1.31},{kf:[[0.64,180,120]],g:1.38},
+ {kf:[[0.72,40,55],[0.84,15,65]],g:1.30},{kf:[[0.84,225,-45]],g:1.40},{kf:[[0.93,-95,75]],g:1.36,tint:1},
+ {kf:[[0.94,330,30]],g:1.43},{kf:[[1.03,-240,0]],g:1.44},{kf:[[1.04,-10,-180]],g:1.46},
+ {kf:[[0.30,-300,-150]],g:1.33},{kf:[[0.45,290,165]],g:1.36},{kf:[[0.55,-280,150]],g:1.38},{kf:[[0.78,310,-160]],g:1.41},
+ {kf:[[0.88,-200,-175]],g:1.42},{kf:[[0.98,190,180]],g:1.45},
+];
+const WD=[
+ {a:1.50,s:[-1,-32],l:-28},{a:1.53,s:[1,-32],l:28},{a:1.56,s:[-1,32],l:-112},{a:1.59,s:[1,32],l:140},
+ {a:1.68,l:-56,side:1},{a:1.72,l:56,side:1},{a:1.76,l:-84,side:1,tint:1},{a:1.80,l:84,side:1},{a:1.84,l:112,side:1},
+];
+const SLIDE=1.94, GLITCH=[2.06,2.13], OFF=[2.16,2.22,2.27,2.31], GLOW=2.30, FLASH=[2.38,2.42];
+function mk(cls,txt){const m=document.createElement('div');m.className='abs '+cls;if(txt)m.textContent=txt;const g=m.cloneNode(true);g.style.opacity=.38;A.appendChild(g);A.appendChild(m);return{m,g}}
+[0,1,2,3].forEach(i=>{const r=document.createElement('div');r.className='abs ring';r.dataset.i=i;A.appendChild(r)});
+const bigs=BL.map(b=>mk('letter',b.ch)), smalls=BL.map(b=>mk('letter',b.ch));
+const fdots=FD.map(()=>mk('dot')), wdots=WD.map(()=>mk('dot'));
+const echo=document.createElement('div');echo.className='abs letter';echo.textContent=NAME;echo.style.opacity=.45;A.appendChild(echo);
+const flash=document.createElement('div');flash.className='abs';flash.style.cssText='inset:0;background:#F5F5F0;opacity:0';A.appendChild(flash);
+
+/* ---------- Scene B: logo + name ---------- */
+const B=$('sB');
+B.innerHTML=[0,1,2,3,4].map(i=>`<div class="abs rB" data-i="${i}"></div>`).join('')+
+`<div id="bRow" class="abs row"><div id="bLogo">${logoSVG(CRAFT?'#ffffff':'#0f0e0c',-114,'100%')}</div><div id="bWord" style="font-weight:600;letter-spacing:-.02em;color:#0f0e0c"></div></div>`;
+
+/* ---------- Scene D: welcome ---------- */
+/* Craft: no glass here (the logo pill already used it). A white GD badge inside a thin ring that
+   spins and changes colour each lap, then closes (Google G loader); label + title rise in under it. */
+const LAPS=['#ff8a3d','#5b7cff','#e5508f','#ffffff'];
+$('sD').innerHTML=(CRAFT?`<div id="wCol" class="abs" style="left:50%;top:50%;display:flex;flex-direction:column;align-items:center">
+<div id="wBadgeWrap" style="position:relative;display:grid;place-items:center"><div id="wGlass"></div><div id="wShine"></div><div id="wDots" style="position:absolute;inset:0"></div><svg id="wRing" style="display:none" viewBox="0 0 100 100" style="position:absolute;inset:0;overflow:visible"><circle id="wTrack" cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3"/><circle id="wArc" cx="50" cy="50" r="46" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/></svg>
+<div id="wBadge" style="background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px rgba(10,10,20,.25)">${logoSVG('#0f0e0c',0,'50%')}</div><div id="wDot" style="position:absolute;left:50%;top:50%;border-radius:50%;background:#fff;transform:translate(-50%,-50%)"></div></div>
+<div id="wLabel" style="margin-top:16px;color:rgba(255,255,255,.72);font-weight:500;letter-spacing:.01em;text-shadow:0 1px 2px rgba(20,10,24,.35)">Welcome to</div>
+<div id="wTitle" style="margin-top:3px;color:#fff;font-weight:600;letter-spacing:-.015em;white-space:pre;text-shadow:0 1px 2px rgba(20,10,24,.35),0 0 12px rgba(20,10,24,.25)"></div></div>`:'')+`<div id="dRow" class="abs row"><div id="dTile" style="background:#0f0e0c;display:flex;align-items:center;justify-content:center">${logoSVG(CRAFT?'#0f0e0c':'#F5F5F0',0,'50%')}</div>
+<div id="dTxt" style="font-weight:500;letter-spacing:-.015em;color:#0f0e0c"><span id="dText"></span><span id="caret" style="display:inline-block;width:2px;background:#0f0e0c;margin-left:3px;vertical-align:-.18em"></span></div></div>`;
+
+function put(el,x,y){el.style.left=x+'px';el.style.top=y+'px'}
+function popCol(t,a,tint){const k=p(t,a,a+POP);const c=Math.round(lerp(110,255,k));return tint&&k>=1?'#a9c6ff':`rgb(${c},${c},${Math.min(255,c+12)})`}
+const X=dx=>V.cx+dx*V.sx, Y=dy=>V.cy+dy*V.sy;
+function track(kf,t){let i=0;for(let j=0;j<kf.length;j++)if(t>=kf[j][0])i=j;const cur=kf[i];
+  if(i===0)return{x:X(cur[1]),y:Y(cur[2]),ghost:null};const prev=kf[i-1];const k=eout(p(t,cur[0],cur[0]+JUMP));
+  return{x:lerp(X(prev[1]),X(cur[1]),k),y:lerp(Y(prev[2]),Y(cur[2]),k),ghost:k<1?{x:X(prev[1]),y:Y(prev[2])}:null}}
+function draw(o,st,size,col,isDot){
+  if(!st){o.m.style.display=o.g.style.display='none';return}
+  for(const [el,pos] of [[o.m,st],[o.g,st.ghost]]){
+    if(!pos){el.style.display='none';continue}
+    el.style.display='';put(el,pos.x,pos.y);
+    if(isDot){el.style.width=el.style.height=size+'px';el.style.background=col}else{el.style.fontSize=size+'px';el.style.color=col}
+  }
+}
+
+const AS=1.405;                /* opening scene stretched: letters take their time to find their places */
+const AEND=FLASH[1]*AS;
+const B0=AEND, B1=B0+1.45, D0=B1, TYPE=[D0+.15,D0+1.05], EXIT=[D0+1.85,D0+2.65], END=EXIT[1];
+let _tA=0; const T_A=()=>_tA;
+function render(t){ _tA=t/AS;
+  const L=$('loader');
+  if(!CRAFT){L.style.background=t<AEND?'#0f0e0c':'#F5F5F0'}else{L.style.background='transparent';theme(t)}
+  /* A */
+  vis(A,t<AEND);
+  if(t<AEND){ const t=T_A();
+    const tight=eio(p(t,1.46,1.6)); const glx=(t>=GLITCH[0]&&t<GLITCH[1])?-7*V.u:0;
+    BL.forEach((b,i)=>{
+      const a=b.kf[0][0];
+      if(t>=a&&t<b.c){draw(bigs[i],track(b.kf,t),V.big,popCol(t,a));bigs[i].m.style.transform=`translate(-50%,-50%) scale(${lerp(.92,1,p(t,a,a+POP))})`}else draw(bigs[i],null);
+      if(t>=b.c){const wide=V.cx+V.wx[i]*1.9;const x=lerp(wide,V.cx+V.wx[i],tight)+glx;const lk=b.kf[b.kf.length-1];
+        const ghost=t<b.c+.034?{x:lerp(X(lk[1]),wide,.6),y:lerp(Y(lk[2]),V.cy,.6)}:null;
+        draw(smalls[i],{x,y:V.cy,ghost},V.small,popCol(t,b.c))}else draw(smalls[i],null);
+    });
+    if(t>=GLITCH[0]&&t<GLITCH[1]){echo.style.display='';echo.style.fontSize=V.small+'px';put(echo,V.cx+44*V.u,V.cy)}else echo.style.display='none';
+    FD.forEach((d,i)=>{const a=d.kf[0][0];draw(fdots[i],t>=a&&t<d.g?track(d.kf,t):null,V.dot+1,popCol(t,a,d.tint),true)});
+    const half=V.ww/2, order=[2,6,4,0];
+    WD.forEach((d,i)=>{
+      const oi=order.indexOf(i);
+      if(t<d.a||(oi>=0&&t>=OFF[oi])){draw(wdots[i],null);return}
+      const off=Math.sign(d.l)*(half+Math.abs(d.l)*V.u);
+      const sx=d.side?V.cx+off:V.cx+d.s[0]*(half+18*V.u), sy=d.side?V.cy:V.cy+d.s[1]*V.u;
+      const k=eout(p(t,SLIDE,SLIDE+.08));
+      draw(wdots[i],{x:lerp(sx,V.cx+off,k)+glx,y:lerp(sy,V.cy,k),ghost:(k>0&&k<1&&!d.side)?{x:sx,y:sy}:null},V.dot,popCol(t,d.a,d.tint),true);
+      const gl=p(t,GLOW,FLASH[0]);wdots[i].m.style.boxShadow=gl>0?`0 0 ${gl*26}px ${gl*10}px rgba(120,160,255,${gl*.8})`:'none';
+    });
+    A.querySelectorAll('.ring').forEach((r,i)=>{const k=p(t,1.9+i*.05,2.2);r.style.opacity=k;r.style.transform=`translate(-50%,-50%) scale(${.85+.15*k})`});
+    flash.style.opacity=CRAFT?0:p(t,FLASH[0],FLASH[1]);
+  }
+  /* B */
+  vis(B,t>=B0&&t<B1);
+  if(t<B0&&CRAFT){const w=$('bWord');w.style.maxWidth='none';w.style.opacity=1;$('bLogo').style.opacity=1;$('bRow').style.backgroundColor='';$('bRow').style.backgroundImage=''}
+  if(t>=B0&&t<B1){
+    $('bLogo').style.transform=`scale(${back(p(t,B0,B0+.22))})`;
+    const dy=lerp(-114,0,eout(p(t,B0+.3,B0+.52)))-Math.sin(p(t,B0+.52,B0+.7)*Math.PI)*12;
+    $('bLogo').querySelector('.ld').setAttribute('transform',`translate(0 ${dy})`);
+    $('bWord').textContent=type('Gaurav Design',p(t,B0+.04,B0+.65));
+    B.querySelectorAll('.rB').forEach((r,i)=>{const k=p(t,B0+.05+i*.05,B0+.6+i*.05);r.style.opacity=eout(k);r.style.transform=`translate(-50%,-50%) scale(${.75+.25*eout(k)})`});
+    if(!CRAFT){const out=eio(p(t,B1-.2,B1));$('bRow').style.opacity=1-out;$('bRow').style.transform=`translate(-50%,-50%) scale(${1-out*.08})`}
+    else{
+      /* 1) the pill swallows the name and closes into a circle around the GD  2) the circle shrinks to a dot */
+      const m=eio(p(t,B1-.62,B1-.3)), sk=eio(p(t,B1-.3,B1-.04)), w=$('bWord');
+      if(!w.dataset.full&&p(t,B0+.04,B0+.65)>=1)w.dataset.full=w.scrollWidth;
+      const full=+w.dataset.full||w.scrollWidth;
+      w.style.overflow='hidden';w.style.minWidth=m>0?'0':(V.name*7.4)+'px';w.style.maxWidth=m>0?lerp(full,0,m)+'px':'none';w.style.opacity=1-m;
+      const r=$('bRow');r.style.gap=lerp(V.logo*.2,0,m)+'px';
+      const lh=V.logo*303/560, sq=(V.logo-lh)/2+12;   // vertical padding that makes the closed pill a true circle
+      const pv=lerp(10,sq,m), pr=lerp(18,12,m), pl=lerp(12,12,m);r.style.padding=`${pv}px ${pr}px ${pv}px ${pl}px`;
+      $('bLogo').style.opacity=1-eout(p(t,B1-.3,B1-.16));
+      r.style.opacity=1;r.style.transform=`translate(-50%,-50%) scale(${lerp(1,.14,sk)})`;
+      /* as it shrinks the glass fills white, so the circle becomes the dot the welcome bursts out of */
+      r.style.backgroundColor=sk>0?`rgba(255,255,255,${eio(sk)})`:'';
+      if(sk>0)r.style.backgroundImage='none';
+      B.querySelectorAll('.rB').forEach(x=>{x.style.opacity=cl(+x.style.opacity*(1-sk))});
+    }
+  }
+  /* D */
+  vis($('sD'),t>=D0);
+  if(CRAFT){$('dRow').style.display='none';$('wCol').style.display=t>=D0?'flex':'none'}
+  if(t>=D0&&CRAFT){
+    /* 3) the dot bursts into the ring, the badge pops inside it */
+    const burst=p(t,D0,D0+.32), pop=back(p(t,D0+.08,D0+.4));
+    $('wDot').style.opacity=1-eout(p(t,D0+.05,D0+.22));$('wDot').style.transform=`translate(-50%,-50%) scale(${lerp(1,3,eout(burst))})`;
+    const rs=`scale(${lerp(.25,1,back(burst))})`;$('wGlass').style.transform=$('wShine').style.transform=rs;$('wGlass').style.opacity=cl(burst*3);
+    $('wBadge').style.transform=`scale(${pop})`;$('wBadge').style.opacity=cl(pop);
+    /* 4) ring laps: sweeps round, colour changes each lap, last lap white and it closes */
+    /* light travelling round the glass: about three laps, slowing into place, then the whole ring lights up */
+    const run=p(t,D0+.3,EXIT[0]-.08), turns=3.2*eout(run);
+    const full=eio(p(run,.78,1));
+    $('wShine').style.rotate=(turns*360)+'deg';
+    $('wShine').style.opacity=cl(burst*3)*(1-full*.35);
+    $('wGlass').style.boxShadow=`inset 0 0 0 1px rgba(255,255,255,${.38+full*.5}),0 0 ${full*22}px ${full*4}px rgba(255,255,255,${full*.35}),0 6px 18px rgba(10,10,20,.18)`;
+    $('wGlass').style.background=`linear-gradient(155deg,rgba(255,255,255,${.30+full*.4}) 0%,rgba(255,255,255,${.08+full*.3}) 45%,rgba(255,255,255,${.03+full*.25}) 100%),rgba(60,48,60,.22)`;
+    if(RING==='dots'){
+      const rr=$('wBadgeWrap').offsetWidth/2-2, head=turns*360, n=12;
+      [...$('wDots').children].forEach((d,i)=>{
+        const a=i*360/n, rad=(a-90)*Math.PI/180, rad0=rr*back(burst);
+        d.style.left=(50+0)+'%';d.style.top='50%';
+        d.style.transform=`translate(calc(-50% + ${Math.cos(rad)*rad0}px), calc(-50% + ${Math.sin(rad)*rad0}px))`;
+        let dist=((head-a)%360+360)%360;            // how far behind the light this dot is
+        const trail=Math.max(0,1-dist/150);
+        const lit=lerp(.22+.78*trail,1,full);
+        d.style.opacity=cl(burst*3)*lit;
+        const glow=trail>.85?(trail-.85)/.15:0;
+        d.style.boxShadow=(glow>0||full>0)?`0 0 ${6+full*6}px ${1+full}px rgba(140,175,255,${Math.max(glow*.8,full*.55)})`:'none';
+      });
+    }
+    /* 5) text: label fades up, title rises letter by letter */
+    const lb=eout(p(t,D0+.32,D0+.6));$('wLabel').style.opacity=lb;$('wLabel').style.transform=`translateY(${(1-lb)*6}px)`;
+    [...$('wTitle').children].forEach((c,i)=>{const k=eout(p(t,D0+.42+i*.025,D0+.72+i*.025));c.style.opacity=k;c.style.transform=`translateY(${(1-k)*10}px)`});
+    $('wCol').style.transform=`translate(-50%,${-$('wBadgeWrap').offsetHeight/2}px)`;   /* badge centre = screen centre, where the dot was */
+    const fo=1-eout(p(t,EXIT[0],EXIT[0]+.18));$('wLabel').style.opacity=Math.min(lb,fo);$('wTitle').style.opacity=fo;$('wGlass').style.opacity=$('wShine').style.opacity=Math.min(cl(burst*3),fo);$('wDots').style.opacity=fo;
+  }
+  if(t>=D0&&!CRAFT){
+    $('dText').textContent=type("Welcome to Gaurav's portfolio",p(t,TYPE[0],TYPE[1]));
+    $('caret').style.opacity=(t>TYPE[1]||t<TYPE[0])?(Math.floor(t*2.5)%2?0:1):1;
+    const inn=back(p(t,D0,D0+.2));
+    $('dRow').style.opacity=cl(inn);$('dRow').style.transform=`translate(-50%,-50%) scale(${.92+.08*inn})`;
+  }
+  /* exit: a circle opens out of the GD badge and the portfolio shows through it
+     (same feel as the profile and project pop-ups, which grow out of what you tapped) */
+  const ex=p(t,EXIT[0],EXIT[1]);
+  if(t>=EXIT[0]+.28&&!render.sent){render.sent=true;try{parent.postMessage('gd-intro-reveal','*')}catch(e){}}
+  if(t<EXIT[0])render.sent=false;
+  if(ex>0){
+    const k=1-Math.pow(1-ex,4);                     // fast start, soft landing
+    const tr=(CRAFT?$('wBadge'):$('dTile')).getBoundingClientRect();
+    const cx=tr.left+tr.width/2, cy=tr.top+tr.height/2;
+    const R=Math.hypot(Math.max(cx,V.W-cx),Math.max(cy,V.H-cy))*k + tr.width/2*(1-k);
+    const m=`radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R+1.5}px)`;
+    L.style.webkitMaskImage=L.style.maskImage=m;
+    if(!CRAFT)$('dRow').style.opacity=1-eout(p(t,EXIT[0],EXIT[0]+.18));
+  }else{L.style.webkitMaskImage=L.style.maskImage='none'}
+}
+
+/* ---------- Craft themes ---------- */
+function setupTheme(){
+  if(!CRAFT){['bg','shade','orb','orbCore','flow'].forEach(i=>$(i).style.display='none');return}
+  const bg=$('bg');
+  if(STY==='glass'){bg.style.backgroundImage=`url(assets/craft/wallpapers/${WP}-blur.jpg)`;bg.style.backgroundPosition='48% 30%'}
+  else bg.style.background='#0b0a10';
+  if(STY!=='orb'){$('orb').style.display=$('orbCore').style.display='none'}
+  if(STY==='flow'&&window.CraftResonanceBg){window.CraftResonanceBg.mount($('flow'))}else $('flow').style.display='none';
+}
+function theme(t){
+  const ta=t/AS, fl=eio(p(ta,FLASH[0]-.07,FLASH[1]+.14));   // the old cream flash becomes a lift of the shade
+  const sh=$('shade');
+  if(STY==='glass'){ sh.style.opacity=lerp(.78,.12,fl); $('bg').style.filter=`blur(${lerp(18,6,fl)}px) saturate(${lerp(.9,1.15,fl)})` }
+  if(STY==='flow'){ sh.style.opacity=lerp(.62,.08,fl) }
+  if(STY==='orb'){
+    sh.style.opacity=lerp(.55,.25,fl);
+    const m=Math.min(V.W,V.H);
+    // pulse on every letter/dot pop during scene A
+    let pulse=0;[...BL.map(b=>b.kf[0][0]),...FD.map(d=>d.kf[0][0])].forEach(a=>{const k=(ta-a)*AS;if(k>=0&&k<.35)pulse=Math.max(pulse,1-k/.35)});
+    const grow=eout(p(ta,.1,1.4)), bloom=eio(p(ta,FLASH[0]-.09,FLASH[1]+.2)), settle=eio(p(t,B0+.4,B1));
+    const size=m*(lerp(.18,.42,grow)+pulse*.03+bloom*.5-settle*.32);
+    const o=$('orb'),c=$('orbCore');
+    o.style.width=o.style.height=c.style.width=c.style.height=size+'px';
+    o.style.opacity=cl(lerp(0,.85,grow)+bloom*.15);
+    o.style.transform=`translate(-50%,-50%) rotate(${t*40}deg)`;o.style.filter=`blur(${Math.max(30,size*.16)}px) saturate(1.35)`;
+    c.style.opacity=cl(.35*grow+pulse*.35+bloom*.4);
+  }
+}
+
+/* ---------- run ---------- */
+let T=0,last=performance.now(),done=false;
+setupTheme();sizes();addEventListener('resize',()=>{sizes();render(Math.min(T,END))});
+document.fonts&&document.fonts.ready.then(sizes);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=TYPE[1]}
+addEventListener('message',e=>{if(e.data==='replay'){T=0;done=false}});
+function loop(now){
+  T+=(now-last)/1000*RATE;last=now;
+  if(T>=END){ if(LOOP&&T>END+1.6){T=0} else if(!LOOP&&!done){done=true;$('loader').style.display='none';try{parent.postMessage('gd-intro-done','*')}catch(e){}} }
+  if(!done)render(Math.min(T,END));
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+/* the page behind keeps a dark cover until this first frame is painted */
+requestAnimationFrame(()=>requestAnimationFrame(()=>{try{parent.postMessage('gd-intro-ready','*')}catch(e){}}));
+</script>
+</body>
+</html>

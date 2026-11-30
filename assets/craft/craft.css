@@ -2620,3 +2620,6 @@ button.cr-skill--btn:focus-visible { outline: 2px solid #fff; outline-offset: 2p
   .cr-np-close { top: 14px; }
   .cr-np-scrim { background: rgba(12, 8, 16, 0.4); }
 }
+
+/* Opening loader: cards wait (wallpaper only) until the loader's circle opens */
+.cr-stage[data-await-intro] [data-cr-enter] { opacity: 0; }
