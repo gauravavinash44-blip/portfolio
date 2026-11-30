@@ -5,21 +5,7 @@
       skip the 15s auto shuffle while wallpaper === "resonance" (add wallpaper to that effect's deps).
    3. craft.js WallpaperLayers: for id "resonance" call go() at once (no photo to load) and render
       RsWallpaper (a div.cr-wp-rs that calls CraftResonanceBg.mount(el)) instead of the blur + photo divs.
-   4. wallpapers.css, add:
-      /* Resonance: the Resonance card's swirl, full screen, colour looping slowly (resonance-bg.js).
-         Dark at every hue, so white text and neutral glass work the whole way round. */
-      .craft-wp--resonance {
-        --wp-glass: rgba(255, 255, 255, 0.10);
-        --wp-glass-light: rgba(255, 255, 255, 0.12);
-        --wp-glass-strong: rgba(20, 20, 28, 0.52);
-        --wp-topbar-ink: #ffffff;
-        --wp-accent: #3b6f9a;
-        --g-date: var(--g-sheen), linear-gradient(rgba(20, 20, 28, 0.34), rgba(20, 20, 28, 0.4));
-      }
-      .cr-wp-rs { position: absolute; inset: 0; background: #0d1430; overflow: hidden; }
-      .cr-wp-rs canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease; }
-      .cr-wp-rs.is-lit canvas { opacity: 1; }
-      .cr-wp-thumb.craft-wp--resonance { background: linear-gradient(135deg, #3e6f8f, #7a4f9a 50%, #b0644a); }
+   4. wallpapers.css: add the .craft-wp--resonance and .cr-wp-rs rules (saved in assets/craft/saved/resonance-wallpaper.css).
 */
 /* Resonance background for the dashboard: the Resonance card's grainy swirl (orb.js shader, flat),
    full screen, with its colour drifting slowly round the wheel in a loop

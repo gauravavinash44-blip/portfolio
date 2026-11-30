@@ -59,7 +59,7 @@
     });
     function go(n) {
       i = (n + items.length) % items.length;
-      items.forEach(function (it, k) { it.setAttribute("aria-hidden", k === i ? "false" : "true"); });
+      items.forEach(function (it, k) { it.setAttribute("aria-hidden", k === i ? "false" : "true"); var hl = it.querySelector(".el-q-hl"); if (hl) hl.classList.toggle("is-on", k === i); });
       [].forEach.call(pips.children, function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
@@ -68,6 +68,52 @@
     go(0);
     if (!reduce) timer = setInterval(function () { go(i + 1); }, 7000);
     q.addEventListener("pointerenter", stop);
+
+    /* Who said it: a moving orb per person (orb.js), each its own colour. <span class="el-q-orb" data-q-orb="dealDoc"> */
+    var O = window.CraftOrb;
+    if (O) [].forEach.call(q.querySelectorAll("[data-q-orb]"), function (el) {
+      var k = el.getAttribute("data-q-orb"); if (O.has(k)) { el.style.backgroundImage = O.fallback(k); O.mount(el, k); }
+    });
+
+    /* "View all": every quote at once in a pop-up, so nobody has to click through them */
+    var all = q.querySelector(".el-q-all");
+    if (!all) return;
+    all.addEventListener("click", function () {
+      stop();
+      var prev = document.activeElement;
+      var wrap = document.createElement("div");
+      wrap.className = "el-qm";
+      wrap.innerHTML = '<div class="el-qm-scrim"></div><section class="el-qm-panel" role="dialog" aria-modal="true" aria-labelledby="el-qm-t">' +
+        '<button class="el-qm-x" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<p class="el-eyebrow" id="el-qm-t">What I heard</p><ul class="el-qm-list"></ul></section>';
+      var list = wrap.querySelector(".el-qm-list");
+      items.forEach(function (it) {
+        var li = document.createElement("li");
+        var bq = it.querySelector("blockquote"), ct = it.querySelector("cite");
+        li.innerHTML = '<div class="el-qm-who"></div><blockquote class="el-q-hl is-on">' + bq.innerHTML + "</blockquote>";
+        var who = li.querySelector(".el-qm-who"), orb = ct.querySelector("[data-q-orb]");
+        if (orb) { var o2 = document.createElement("span"); o2.className = "el-q-orb"; o2.setAttribute("data-q-orb", orb.getAttribute("data-q-orb")); who.appendChild(o2); }
+        var nm = document.createElement("span"); nm.textContent = ct.textContent.trim(); who.appendChild(nm);
+        list.appendChild(li);
+      });
+      document.body.appendChild(wrap);
+      document.documentElement.classList.add("el-qm-open");
+      if (O) [].forEach.call(wrap.querySelectorAll("[data-q-orb]"), function (el) { var k = el.getAttribute("data-q-orb"); if (O.has(k)) { el.style.backgroundImage = O.fallback(k); O.mount(el, k); } });
+      requestAnimationFrame(function () { wrap.classList.add("is-in"); });
+      var x = wrap.querySelector(".el-qm-x"); x.focus();
+      function close() {
+        wrap.classList.remove("is-in"); document.documentElement.classList.remove("el-qm-open");
+        document.removeEventListener("keydown", onKey, true);
+        setTimeout(function () { wrap.remove(); if (prev && prev.focus) prev.focus(); }, reduce ? 0 : 320);
+      }
+      function onKey(e) {
+        if (e.key === "Escape") { e.preventDefault(); close(); }
+        if (e.key === "Tab") { e.preventDefault(); x.focus(); }
+      }
+      x.addEventListener("click", close);
+      wrap.querySelector(".el-qm-scrim").addEventListener("click", close);
+      document.addEventListener("keydown", onKey, true);
+    });
   });
 })();
 
@@ -151,4 +197,31 @@
     requestAnimationFrame(function () { box.classList.add("is-open"); x.focus(); });
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+
+/* "What I heard" cards: grainy multi-colour orbs (orb.js) and the key line inks in when the cards come into view */
+(function () {
+  var cards = document.querySelectorAll(".el-heard");
+  if (!cards.length) return;
+  var O = window.CraftOrb;
+  var PAL = [
+    ["#3f52b8", "#c8492e", "#f2c25a", "#93a3ea"],   /* blue, brick, warm yellow */
+    ["#b8412a", "#6a9be6", "#f1b39a", "#8db3f0"],   /* brick, cornflower */
+    ["#14151d", "#2b86b4", "#e6a28c", "#82c2de"],   /* ink, teal, peach */
+    ["#2f7d5b", "#e2b04a", "#9fd3b4", "#3f52b8"],   /* green, gold */
+    ["#6b3fb8", "#e07a5f", "#c9b6f2", "#f2c25a"]    /* violet, coral */
+  ];
+  [].forEach.call(cards, function (sec) {
+    if (O) [].forEach.call(sec.querySelectorAll("[data-h-orb]"), function (el) {
+      var n = +el.getAttribute("data-h-orb") || 0, keys = ["dealDoc", "swatch", "bowl", "wave", "chatSpark"];
+      el.style.background = "radial-gradient(circle at 35% 30%," + PAL[n][2] + "," + PAL[n][1] + " 45%," + PAL[n][0] + ")";
+      O.mount(el, keys[n], { colors: PAL[n] });
+      el.style.background = "";
+    });
+    var hl = sec.querySelectorAll(".el-q-hl");
+    if (!("IntersectionObserver" in window)) { [].forEach.call(hl, function (h) { h.classList.add("is-on"); }); return; }
+    new IntersectionObserver(function (es, io) {
+      if (es[0].isIntersecting) { [].forEach.call(hl, function (h) { h.classList.add("is-on"); }); io.disconnect(); }
+    }, { threshold: 0.4 }).observe(sec);
+  });
 })();
