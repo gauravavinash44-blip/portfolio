@@ -14,7 +14,7 @@
     easyeat: "./assets/easyeat-customization-showcase.png",
     resonance: "./assets/resonance/resonance-featured.png?v=1",
     whiteLabel: "./assets/white-label/featured.jpg?v=1",
-    resume: "./assets/Resume-Gaurav.pdf?v=20260822",
+    resume: "./assets/Resume-Gaurav.pdf?v=20261201",
     logo: "./assets/logo-ga.svg",
     nomad: "./assets/design-playground/nomad-mobile-mockup.png",
     health: "./assets/design-playground/health-karma-mockup.png",
@@ -119,14 +119,19 @@
       heading: "Work Experience",
       rows: [
         {
-          date: "Mar 2023 – Present",
+          date: "Jun 2026 – Present",
+          title: "Creative UI/UX Designer at Mercor",
+          body: "Remote · Freelance. Write and review creative writing data used to train large language models, and rewrite weak AI answers into strong examples.",
+        },
+        {
+          date: "Mar 2023 – May 2026",
           title: "Product Designer II at Systematic",
-          body: "New York, United States · Remote. AI-powered B2B SaaS - contextual chat, AI profile creation, search, data room, and templates for fundraising workflows.",
+          body: "New York, United States · Remote. Designed an AI chat for company search, Deal Room and White Label Setup for investors. Deal creation rose 32%.",
         },
         {
           date: "Aug 2022 – Nov 2022",
           title: "Product Designer at Valeo Health",
-          body: "Gurugram, India. Early-stage healthcare SaaS across web, mobile web, and app. Led multi-language UX and scalable cross-platform patterns.",
+          body: "Bengaluru, India · Contract. Early-stage healthcare SaaS across web, mobile web, and app. Led multi-language UX and scalable cross-platform patterns.",
         },
         {
           date: "Dec 2021 – Aug 2022",
@@ -855,7 +860,7 @@
        case pages (meta description, first three fact lines). S.cases (all of them) feeds search. */
     const caseStudies = [
       { id: "contextual-chat", title: "Contextual Chat", href: hrefs["Contextual Chat"], image: ASSETS.chat, icon: "chatSpark", tone: "blue",
-        sub: "Systematic", domain: "AI search", year: "2023 to now", summary: "AI chat so investors explore companies in plain language.",
+        sub: "Systematic", domain: "AI search", year: "2023-26", summary: "AI chat so investors explore companies in plain language.",
         metric: { value: "+25%", label: "engagement" },
         description: "An AI assistant that lets investors search companies in plain language. Search went from 30 to 40 minutes to under 30 seconds.",
         facts: [["Role", "Product Designer II"], ["Team", "PM, ML, engineering, data"], ["Shipped in", "8 weeks"]] },
@@ -1552,7 +1557,7 @@
                 href: ASSETS.resume,
                 target: "_blank",
                 rel: "noreferrer",
-                title: "Download resume (updated Aug 2026)",
+                title: "Download resume (updated Dec 2026)",
               }, "Resume")
             ),
             e("p", { className: "ga-intro-copy" },
@@ -1630,7 +1635,7 @@
           e("div", { className: "ga-about-grid ga-reveal" },
             e("div", { className: "ga-about-col" },
               e("div", { className: "ga-about-copy" },
-                e("p", null, "Product Designer II at Systematic - remote with a New York team on AI-powered B2B SaaS. I specialise in Human–AI interaction design, complex data workflows, and 0→1 product builds."),
+                e("p", null, "Product Designer with 5+ years in B2B SaaS, fintech and AI. Most recently Product Designer II at Systematic, remote with a New York team. Now freelancing at Mercor on AI training data."),
                 e("p", null, "Known for translating ambiguous problems into intuitive, measurable experiences - improving engagement, reducing drop-off, and accelerating user workflows."),
                 e("p", null, "Open to Product Designer roles in B2B SaaS. I solve complex workflows where clarity and measurable outcomes both matter.")
               ),
@@ -1727,11 +1732,11 @@
                 href: ASSETS.resume,
                 target: "_blank",
                 rel: "noreferrer",
-                download: "Gaurav-Avinash-Resume-Aug-2026.pdf",
+                download: "Gaurav-Avinash-Resume-Dec-2026.pdf",
               },
                 e("div", null,
                   e("div", { className: "ga-contact-link-label" }, "Download Resume"),
-                  e("div", { className: "ga-contact-link-meta" }, "Updated Aug 2026")
+                  e("div", { className: "ga-contact-link-meta" }, "Updated Dec 2026")
                 ),
                 e("span", null, "↓")
               )
