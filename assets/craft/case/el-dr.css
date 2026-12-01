@@ -22,6 +22,10 @@
 .dr.el .el-outline .dr-path li { color: var(--ink-2); }
 .dr.el .el-outline .dr-path li::before { color: var(--mute); font-size: 13px; }
 
+/* Old path (Context): the same flow style as the chosen path, one row per tool */
+.dr.el .dr-old { display: block; padding: clamp(20px, 3vw, 36px); }
+.dr.el .dr-old-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
 /* Outline cards that follow a short heading */
 .dr.el .el-outline--top { margin-top: 20px; }
 
@@ -77,3 +81,63 @@
   .dr-stack-tray { aspect-ratio: 1.9 / 1; }
   .dr-stack-s { --w: calc(86% - 24px); left: calc(var(--p) * 7%); margin-left: 12px; top: 12px; }
 }
+
+/* Old path: tool name + what it was used for on the left, numbered steps, red marks where people switch tools */
+.dr-old-svg .dr-old-rule { stroke: var(--hairline); }
+.dr-old-svg .dr-old-lane { font-size: 15px; fill: var(--ink); }
+.dr-old-svg .dr-old-role { font-size: 12.5px; fill: var(--mute); }
+.dr-old-svg .dr-old-d { font-size: 12.5px; fill: var(--ink-2); text-anchor: middle; }
+.dr-old-svg .dr-old-num circle { fill: var(--ink); }
+.dr-old-svg .dr-old-num text { font-size: 11px; fill: #fff; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.dr-old-svg .dr-old-sw circle { fill: #d4462f; }
+.dr-old-svg .dr-old-sw text { font-size: 12.5px; fill: #b23a25; }
+.dr-old-svg .dr-old-sw-e { stroke: #d4462f; opacity: .7; }
+
+/* Fit the whole old path inside the card at any width; phones get a simple numbered list instead */
+.dr.el .dr-old-scroll { overflow: visible; width: 100%; }
+.dr.el .dr-old-scroll svg { width: 100%; height: auto; min-width: 0; }
+.dr-old-list { display: none; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 699px) {
+  .dr.el .dr-old-scroll { display: none; }
+  .dr-old-list { display: grid; gap: 10px; }
+  .dr-old-list li { display: flex; gap: 12px; align-items: flex-start; }
+  .dr-ol-n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
+  .dr-ol-t { margin: 0; font-size: 15px; color: var(--ink); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .dr-ol-t small { font-size: 12px; color: var(--mute); }
+  .dr-ol-d { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+  .dr-old-list li.dr-ol-sw { align-items: center; gap: 8px; padding-left: 7px; font-size: 13px; color: #b23a25; }
+  .dr-ol-sw span { width: 8px; height: 8px; border-radius: 50%; background: #d4462f; margin-right: 13px; }
+}
+
+/* Chosen path: same card and step style as the old path, two lanes, handoffs in the accent colour */
+.dr.el .dr-new-card { margin-top: clamp(32px, 4vw, 48px); }
+.dr.el .dr-new-fl { margin-top: 0; width: 100%; }
+.dr-new-svg .dr-new-hand circle { fill: var(--acc); }
+.dr-new-svg .dr-new-hand text { font-size: 12.5px; fill: var(--acc); }
+.dr-new-svg .dr-new-hand-e { stroke: var(--acc); opacity: .7; }
+.dr-old-list li.dr-ol-hand { color: var(--acc); }
+.dr-ol-hand span { background: var(--acc) !important; }
+.dr.el .dr-new-card, .dr.el .dr-new-card .el-card-m, .dr.el .dr-new-card .dr-old-scroll { overflow: visible; } .dr.el .dr-new-card { position: relative; z-index: 3; } .dr.el .dr-new-card .el-fl-tip { z-index: 20; }
+
+/* Deal Room breathing room: more space between sections, between blocks, and inside lists and cards */
+.dr.el { --sec: clamp(144px, 16vw, 224px); }
+.dr.el .el-sec--tight, .dr.el .el-quote.el-sec--tight { margin-top: clamp(88px, 10vw, 136px); }
+.dr.el .el-grid { margin-top: clamp(44px, 5vw, 64px); gap: 20px; }
+.dr.el .el-grid + .el-grid { margin-top: 20px !important; }
+.dr.el .el-stats { margin-top: clamp(56px, 6vw, 88px); row-gap: 40px; }
+.dr.el .el-feat { margin-top: clamp(80px, 9vw, 128px); row-gap: 56px; }
+.dr.el .el-persona { margin-top: clamp(72px, 8vw, 112px); }
+.dr.el .el-persona + .el-persona { margin-top: 24px; }
+.dr.el .el-dec + .el-dec { margin-top: clamp(112px, 13vw, 168px); }
+.dr.el .el-dec .el-split + *, .dr.el .el-dec .dr-journey { margin-top: clamp(44px, 5vw, 64px); }
+.dr.el .el-outline { margin-top: clamp(44px, 5vw, 64px); gap: 20px; }
+.dr.el .el-heard-list, .dr.el .el-why-list, .dr.el .el-dir { gap: 20px; }
+.dr.el .el-why-list, .dr.el .el-broke-list { margin-top: clamp(32px, 4vw, 48px); }
+.dr.el .el-body p + p, .dr.el .el-body p + ul, .dr.el .el-body ul + p { margin-top: 18px; }
+.dr.el .el-bul li + li { margin-top: 10px; }
+.dr.el .el-card-c { padding-top: 28px; }
+.dr.el .el-split { row-gap: clamp(28px, 4vw, 48px); }
+.dr.el .cm-end { margin-top: clamp(120px, 14vw, 192px); }
+
+/* Highlights ink in with the Deal Room blue on hover (Contextual Chat stays black for now) */
+.dr.el { --hl-ink: #2440b8; }
