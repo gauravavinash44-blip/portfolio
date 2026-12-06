@@ -14,7 +14,7 @@
   var CFG = /*cfg*/{"endpoint":"https://script.google.com/macros/s/AKfycby2UgrESXZAECX0h-yKuji0iRF4xIcCsctdtHLPYm5FuokEhV5xXExMzTMJVhB6-ZjO8A/exec","whatsapp":"918527386404","wall":1,"o":"eXBwYUg="}/*cfg*/;
 
   /* Every page of the three locked case studies (keep in step with PAGES in scripts/lock.mjs) */
-  var CC = "Contextual Chat Assistant", DR = "Deal Room", WL = "White Label Setup";
+  var CC = "Contextual Chat Assistant", DR = "Deal Room", WL = "White Label Setup", LK = "Linkse";
   /* NDA lock switched off for v1: case studies open directly. Set to true (and run npm run lock)
      to bring the password back. */
   var LOCK_ON = true;
@@ -23,7 +23,8 @@
     "contextual-chat-short.html": CC, "contextual-chat.html": CC, "case-study-systematic-agent.html": CC,
     "prototype-v6/contextual-chat.html": CC, "systematic-agent-case-study/dist/index.html": CC, "systematic-agent.html": CC,
     "craft-deal-room.html": DR, "deal-room-short.html": DR, "deal-room.html": DR, "deal-room-case-study.html": DR, "deal-room-presentation.html": DR,
-    "craft-white-label.html": WL, "white-label-short.html": WL
+    "craft-white-label.html": WL, "white-label-short.html": WL,
+    "craft-linkse.html": LK
   };
 
   /* What a locked card shows before anyone gets in: one line each, over the blurred cover */
@@ -41,6 +42,12 @@
     problem: "The setup page looked live before a firm had set anything up, so guests could see a fake firm.",
     did: "I rebuilt it to start empty and only look live once the URL, logo and sender are done.",
     result: "Shipped in one month. Three honest steps to live." };
+
+  /* Linkse isn't under NDA: it's private because it's a live product a friend owns */
+  TEASERS[LK] = { cover: "assets/craft/case/lk-cover-1440.webp", meta: "Side project · V1, live at linkse.in", chip: "Private",
+    problem: "Most link-in-bio tools charge for the basics, track visitors and assume you write in English.",
+    did: "A friend and I made a free one for Indian creators. I designed it and built it with Claude.",
+    result: "Live since 22 October 2026. No usage numbers yet." };
 
   var DAY = 864e5, KEEP_DAYS = 30;
   var K_ACCESS = "ga-access", K_HASH = "ga-access-hash", K_HASH_EXP = "ga-access-hash-exp";
@@ -281,7 +288,7 @@
     card.innerHTML =
       '<div class="gal-top" data-gal-chrome>' +
         '<button type="button" class="gal-back" data-back aria-label="' + esc(opts.backLabel || "Back") + '">' + ICON_BACK + "</button>" +
-        '<span class="gal-chip">' + ICON_LOCK + "Under NDA</span>" +
+        '<span class="gal-chip">' + ICON_LOCK + esc((tz && tz.chip) || "Under NDA") + "</span>" +
       "</div>" +
       '<header class="gal-head" data-gal-chrome>' +
         (tz ? '<p class="gal-meta">' + esc(tz.meta) + "</p>" : "") +

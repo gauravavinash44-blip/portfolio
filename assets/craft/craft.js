@@ -45,6 +45,7 @@
     orbits: "M4 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0zM10 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0z",
     loader: "M12 4a8 8 0 1 1-7.6 5.5M12 8.5v3.5l2.5 1.5",
     layers: "M12 4l8.5 4.5L12 13 3.5 8.5zM3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5",
+    link: "M10.6 13.4a3.6 3.6 0 0 0 5.1 0l3.2-3.2a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1M13.4 10.6a3.6 3.6 0 0 0-5.1 0l-3.2 3.2a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1",
     /* Contact card */
     linkedin: "M4.5 7a2.5 2.5 0 0 1 2.5-2.5h10A2.5 2.5 0 0 1 19.5 7v10a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 17zM8.5 11v4.5M8.5 8.4v.01M11.5 15.5V11M11.5 13c0-1.3.8-2 1.9-2s1.9.7 1.9 2v2.5",
     doc: "M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5zM14 3.5v5h5M9 13h6M9 16.5h4",
@@ -423,7 +424,7 @@
       h("span", { className: "cr-row-av" },
         r.icon ? h(ProjectWell, { icon: r.icon, tone: r.tone, badge: false }) : h("img", { className: "cr-row-thumb", src: r.thumb, alt: "" })),
       h("button", { type: "button", className: "cr-row-text", "aria-label": props.openLabel ? props.openLabel(r) : undefined, onClick: function (ev) { if (props.onOpen) props.onOpen(r, ev); } },
-        h("b", null, r.title), h("span", null, r.sub)),
+        h("b", { className: r.tag ? "has-tag" : undefined }, r.title, r.tag ? h("i", { className: "cr-row-tag" }, r.tag) : null), h("span", null, r.sub)),
       r.locked
         ? h(IconButton, { icon: "lock", label: r.title + " is under NDA" })
         : r.href
@@ -1080,7 +1081,7 @@
     /* Design Playground */
     plane: "./assets/craft/icons/nomad.png", gauge: "./assets/craft/icons/health-karma.png", swap: "./assets/craft/icons/swaply.png",
     card: "./assets/craft/icons/moov.png", orbits: "./assets/craft/icons/space-between.png", loader: "./assets/craft/icons/loading-range.png",
-    layers: "./assets/craft/icons/craft-mode.png" };
+    layers: "./assets/craft/icons/craft-mode.png", link: "./assets/craft/icons/linkse.png?v=6" };
   function ProjectWell(props) {
     var O = window.CraftOrb;
     var key = props.orb === false ? null : (typeof props.orb === "string" ? props.orb : props.icon);
@@ -2525,9 +2526,9 @@
       date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now);
     } catch (e) { day = "Monday"; date = "27 April"; }
     var rows = [
-      { title: "Contextual Chat", sub: "AI search · +25%", thumb: img.chat, icon: "chatSpark", tone: "blue" },
+      { title: "Contextual Chat", sub: "AI · +25% engagement", thumb: img.chat, icon: "chatSpark", tone: "blue" },
       { title: "Deal Room", sub: "B2B SaaS · +32% adoption", thumb: img.dealRoom, icon: "dealDoc", tone: "orange" },
-      { title: "White Label Setup", sub: "Fintech · 3 steps to live", thumb: img.whiteLabel, icon: "swatch", tone: "pink" }
+      { title: "Linkse", tag: "AI-built", sub: "Designed and built by me", thumb: img.link, icon: "link", tone: "pink" }
     ];
     return {
       topbar: {

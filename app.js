@@ -850,6 +850,7 @@
       "EasyEat": "./craft-easyeat.html",
       "Resonance": "./craft-resonance.html",
       "Splitly": "./craft-splitly.html",
+      "Linkse": "./craft-linkse.html",
     };
     S.files = S.files.map((f) => (hrefs[f.title]
       ? Object.assign({}, f, { href: hrefs[f.title] })
@@ -896,6 +897,12 @@
         metric: { value: "Live", label: "AI-built prototype", word: true },
         description: "A split-the-bill app for friends in India. One of my first AI-driven design problems: designed in Figma, built with Claude, Cursor and AI agents.",
         facts: [["Context", "Personal project"], ["Built with", "Claude, Cursor, AI agents"], ["Prototype", "Live in the browser"]] },
+      { id: "linkse", title: "Linkse", href: hrefs["Linkse"], image: "./assets/craft/case/lk-cover-sm.webp", icon: "link", tone: "pink",
+        listSub: "Side project · Creator tools, built with AI",
+        sub: "Side project", domain: "Creator tools, AI-built", summary: "A free link-in-bio page for Indian creators. Built with AI.",
+        metric: { value: "Live", label: "at linkse.in since Oct 2026", word: true },
+        description: "A free link-in-bio page for Indian creators. Build your page before you sign up, write in any script, and nothing tracks your visitors. Designed by me, built with AI.",
+        facts: [["Context", "Side project with a friend"], ["Built with", "AI, for design and code"], ["Status", "Live at linkse.in"]] },
     ];
     const asCase = (c) => Object.assign({ group: "case", label: "Open " + c.title + " case study" }, c);
     S.caseStudies = caseStudies.map(asCase);

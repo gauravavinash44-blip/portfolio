@@ -14,6 +14,8 @@ html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;bac
 #site .tag{font:500 13px Inter;color:#8a867f;letter-spacing:.02em}
 #site .big{font:600 clamp(20px,3vw,34px) Inter;letter-spacing:-.02em}
 #loader{position:fixed;inset:0;overflow:hidden;background:#0f0e0c;will-change:transform}
+body.craft #loader{background:transparent}
+body.craft #bg{background-color:#a9bfd6}
 .abs{position:absolute}
 .letter{font-weight:500;line-height:1;transform:translate(-50%,-50%);white-space:nowrap;color:#fff}
 .dot{border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
@@ -328,14 +330,16 @@ function theme(t){
 }
 
 /* ---------- run ---------- */
-let T=0,last=performance.now(),done=false;
+/* Craft opens straight on the "Gaurav Design" pill: no dark scatter of letters and dots first */
+const START=CRAFT?B0:0;
+let T=START,last=performance.now(),done=false;
 setupTheme();sizes();addEventListener('resize',()=>{sizes();render(Math.min(T,END))});
 document.fonts&&document.fonts.ready.then(sizes);
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){T=TYPE[1]}
-addEventListener('message',e=>{if(e.data==='replay'){T=0;done=false}});
+addEventListener('message',e=>{if(e.data==='replay'){T=START;done=false}});
 function loop(now){
   T+=(now-last)/1000*RATE;last=now;
-  if(T>=END){ if(LOOP&&T>END+1.6){T=0} else if(!LOOP&&!done){done=true;$('loader').style.display='none';try{parent.postMessage('gd-intro-done','*')}catch(e){}} }
+  if(T>=END){ if(LOOP&&T>END+1.6){T=START} else if(!LOOP&&!done){done=true;$('loader').style.display='none';try{parent.postMessage('gd-intro-done','*')}catch(e){}} }
   if(!done)render(Math.min(T,END));
   requestAnimationFrame(loop);
 }

@@ -20,6 +20,7 @@ const CASES = {
   cc: { title: "Contextual Chat Assistant", cover: ART + "cc-cover-1440.webp" },
   dr: { title: "Deal Room", cover: ART + "dr-cover-1440.webp" },
   wl: { title: "White Label Setup", cover: ART + "wl-cover-1440.webp" },
+  lk: { title: "Linkse", cover: "assets/craft/case/lk-cover-1440.webp" },
 };
 // Every page of the three locked case studies. Add new ones here.
 export const PAGES = [
@@ -38,6 +39,7 @@ export const PAGES = [
   ["dr", "deal-room-presentation.html"],
   ["wl", "craft-white-label.html"],
   ["wl", "white-label-short.html"],
+  ["lk", "craft-linkse.html"],
 ];
 
 const NDA_BUTTON = '<button type="button" class="lk-nda" id="lk-nda" aria-haspopup="dialog">' +
@@ -70,7 +72,10 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 const tmp = mkdtempSync(join(tmpdir(), "lock-"));
 let done = 0;
 
+// ONLY=craft-linkse.html,... locks just those pages (handy when some sources aren't in _private/)
+const ONLY = (env.ONLY || process.env.ONLY || "").split(",").filter(Boolean);
 for (const [caseId, rel] of PAGES) {
+  if (ONLY.length && !ONLY.includes(rel)) continue;
   const pub = join(ROOT, rel), priv = join(PRIVATE, rel);
   // First run: move the readable page into _private/
   if (!existsSync(priv)) {
@@ -87,7 +92,7 @@ for (const [caseId, rel] of PAGES) {
   // The decrypted page gets the shared helper (greeting pill, GA events)
   let src = readFileSync(priv, "utf8");
   if (!src.includes("assets/craft/access.js")) {
-    const tag = `<script src="${prefix}assets/craft/ga.js?v=1"></script>\n<script src="${prefix}assets/craft/access.js?v=12" defer></script>\n`;
+    const tag = `<script src="${prefix}assets/craft/ga.js?v=1"></script>\n<script src="${prefix}assets/craft/access.js?v=13" defer></script>\n`;
     const i = src.toLowerCase().lastIndexOf("</body>");
     src = i >= 0 ? src.slice(0, i) + tag + src.slice(i) : src + tag;
   }

@@ -20,10 +20,11 @@
     card: ["#23223a", "#5865d6", "#e7a9cb", "#a9b2f6"],      /* moov: ink, periwinkle, pink */
     orbits: ["#1b2550", "#6a5acd", "#f2b8a0", "#b7a9f2"],    /* Space Between: navy, violet, dusk peach */
     loader: ["#ab2958", "#ef6a8f", "#ffd1da", "#ffb0c4"],    /* Loading Range: raspberry, rose */
-    layers: ["#8a789d", "#e2b4a5", "#d0daf3", "#f3d2c4"]     /* Craft mode: the dusk wallpaper's mauve and peach */
+    layers: ["#8a789d", "#e2b4a5", "#d0daf3", "#f3d2c4"],    /* Craft mode: the dusk wallpaper's mauve and peach */
+    link: ["#b0245e", "#e2588f", "#e4f77a", "#9cc6f7"]       /* Linkse: its pink dot, lime pill, sky */
   };
 
-  var SEEDS = { chatSpark: 4.6, dealDoc: 2, swatch: 3, bowl: 4, wave: 5, plane: 6, gauge: 7, swap: 8, receipt: 9, card: 10, orbits: 11, loader: 12, layers: 13 };
+  var SEEDS = { chatSpark: 4.6, dealDoc: 2, swatch: 3, bowl: 4, wave: 5, plane: 6, gauge: 7, swap: 8, receipt: 9, card: 10, orbits: 11, loader: 12, layers: 13, link: 14 };
   var HOSTS = ".cr-row, .cr-aw-card, .cs-row, .cs-related, .cr-preview, .cr-rp";
 
   function reduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
@@ -277,7 +278,9 @@
       { d: "M12 3.6a8.4 8.4 0 0 1 8.4 8.4", s: 2.6 }],
     layers: [ /* Craft mode: stacked layers */
       { d: "M12 2.8l9.2 4.9L12 12.6 2.8 7.7z", f: 1 },
-      { d: "M3 12l9 4.8 9-4.8M3 16.4l9 4.8 9-4.8", s: 2 }]
+      { d: "M3 12l9 4.8 9-4.8M3 16.4l9 4.8 9-4.8", s: 2 }],
+    link: [ /* Linkse: link chain (akar-icons link-chain, from the Figma file) */
+      { d: "M13.544 10.456a4.368 4.368 0 0 0-6.176 0l-3.089 3.088a4.367 4.367 0 1 0 6.177 6.177L12 18.177M10.456 13.544a4.368 4.368 0 0 0 6.176 0l3.089-3.088a4.367 4.367 0 1 0-6.177-6.177L12 5.823", s: 2.2 }]
   };
 
   /* Recolour a mounted orb in place (the Resonance card follows each cover's tint) */
