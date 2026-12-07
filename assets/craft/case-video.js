@@ -2,7 +2,8 @@
    Loaded by access.js only on the unlocked pages listed in VIDEOS (never on the lock screen).
    - Appears 4 seconds after the page opens. Muted preview plays on loop (captions are in the video).
    - Click the video: opens the large view in the middle of the screen and plays with sound.
-   - No close: minimise tucks it into a liquid-glass tab on the left edge; tap the tab to bring it back.
+   - No close: minimise shrinks it into a glass pill in the same corner; tap the pill to bring it back.
+   - Hover the video: a play / pause button shows in the middle (always shown on touch screens).
      Minimised is remembered for the visit (sessionStorage), so it doesn't pop up again on reload.
    - prefers-reduced-motion: no slide and no autoplay, just the poster. */
 (function () {
@@ -28,36 +29,44 @@
     /* the same white glass as the case page's Home pill (liquid-glass.js adds the rim, glare and lens) */
     "background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);" +
     "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(10,10,20,.07),0 24px 60px -18px rgba(30,20,60,.3);font:inherit;transform:translateX(calc(-100% - 40px));opacity:0;" +
-    "transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s ease}" +
+    "transform-origin:0 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s ease}" +
     ".cv.in{transform:none;opacity:1}" +
     ".cv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px}" +
     ".cv-media{position:relative;aspect-ratio:16/9;background:#0b0b0b;cursor:pointer}" +
     ".cv-media video{display:block;width:100%;height:100%;object-fit:cover}" +
     ".cv-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:#3c4043}" +
-    ".cv-sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:#fff;color:#111;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}" +
+    /* play / pause: a glass button in the middle that shows on hover (always on touch screens) */
+    ".cv-pp{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:#1f1f23;" +
+    "background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 #fff,0 8px 24px -6px rgba(0,0,0,.35);" +
+    "opacity:0;transform:scale(.9);transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1),background .2s}" +
+    ".cv-pp svg{width:22px;height:22px}.cv-pp:hover{background:rgba(255,255,255,.92)}" +
+    ".cv-media:hover .cv-pp,.cv-pp.kb:focus-visible{opacity:1;transform:none}" +
+    "@media (hover:none){.cv-pp{opacity:1;transform:none}.cv-pp.is-playing{opacity:0}}" +
+    ".cv.big .cv-pp{width:72px;height:72px;margin:-44px 0 0 -36px}.cv.big .cv-pp svg{width:28px;height:28px}" +
     ".cv-btns{display:flex;gap:6px}" +
     ".cv-btn{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(20,15,40,.12);color:#202124;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s}" +
-    ".cv-btn:hover{background:#fff}.cv-btn:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}.cv-btn svg{width:15px;height:15px}" +
+    ".cv-btn:hover{background:#fff}.cv button:focus{outline:none}.cv-btn:focus-visible{box-shadow:0 0 0 2px rgba(31,31,35,.35)}.cv-btn svg{width:15px;height:15px}" +
     ".cv-txt{padding:12px 14px 14px}" +
     ".cv-t{font-size:14px;font-weight:600;line-height:1.35;margin:0;color:#1f1f23}" +
     ".cv.big{left:0;right:0;top:0;bottom:0;margin:auto;height:max-content;width:min(1040px,calc(100vw - 48px));transform:none;border-radius:20px;z-index:1001}" +
-    ".cv.big .cv-txt,.cv.big .cv-sound{display:none}" +
+    ".cv.big .cv-txt{display:none}" +
     ".cv-scrim{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}" +
     ".cv-scrim.in{opacity:1}" +
-    "@media (max-width:560px){.cv{left:12px;bottom:12px;width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-sound{font-size:11px;padding:5px 8px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
-    ".cv.min{transform:translateX(calc(-100% - 40px)) scale(.6);opacity:0;pointer-events:none}" +
-    /* the dock: a glass tab on the left edge (liquid-glass.js adds the rim, glare and lens) */
-    ".cv-dock{position:fixed;left:0;top:50%;z-index:950;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 12px 8px;border:0;border-radius:0 22px 22px 0;" +
+    "@media (max-width:560px){.cv{left:12px;bottom:12px;width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-pp{width:44px;height:44px;margin:-22px 0 0 -22px}.cv-pp svg{width:18px;height:18px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
+    ".cv.min{transform:scale(var(--k,.4));opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease .1s}" +
+    /* the dock: a small glass pill in the same bottom-left spot as the card (liquid-glass.js adds the rim, glare and lens) */
+    ".cv-dock{position:fixed;left:24px;bottom:24px;z-index:950;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border:0;border-radius:999px;" +
     "background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);color:#1f1f23;font:inherit;cursor:pointer;" +
-    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -8px rgba(30,20,60,.2);transform:translate(-110%,-50%);transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s ease}" +
-    ".cv-dock.in{transform:translate(0,-50%)}" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -8px rgba(30,20,60,.22);transform-origin:0 100%;transform:scale(.7);opacity:0;pointer-events:none;" +
+    "transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .25s ease,background .3s ease}" +
+    ".cv-dock.in{transform:none;opacity:1;pointer-events:auto;transition-delay:.15s,.15s,0s}" +
     ".cv-dock.lg:hover{background:rgba(255,255,255,.82)}" +
-    ".cv-dock:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}" +
-    ".cv-dock-thumb{position:relative;width:44px;height:44px;border-radius:14px;background:#0b0b0b center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.18)}" +
-    ".cv-dock-thumb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(10,10,14,.38)}" +
-    ".cv-dock-thumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -3px;border-left:11px solid #fff;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}" +
-    ".cv-dock-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap}" +
-    "@media (max-width:560px){.cv-dock{padding:8px 8px 10px 6px;border-radius:0 18px 18px 0}.cv-dock-thumb{width:36px;height:36px;border-radius:11px}.cv-dock-t{font-size:11px}}" +
+    ".cv-dock:focus{outline:none}.cv-dock:focus-visible{box-shadow:0 0 0 2px rgba(31,31,35,.35)}" +
+    ".cv-dock-thumb{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#0b0b0b center/cover no-repeat}" +
+    ".cv-dock-thumb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(10,10,14,.35)}" +
+    ".cv-dock-thumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -3px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}" +
+    ".cv-dock-t{font-size:13px;font-weight:600;white-space:nowrap}" +
+    "@media (max-width:560px){.cv-dock{left:12px;bottom:12px;padding:5px 14px 5px 5px}.cv-dock-thumb{width:34px;height:34px}.cv-dock-t{font-size:12px}}" +
     "@media (prefers-reduced-motion:reduce){.cv,.cv-scrim,.cv-dock{transition:none}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   /* The dock uses the site's liquid glass (rim light, cursor glare, lens, magnetic lean). Pull it in if this page doesn't have it. */
@@ -72,6 +81,8 @@
     min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
     big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
     small: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
     vol: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>'
   };
 
@@ -82,17 +93,28 @@
       '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="min" aria-label="Minimise video to the side">' + ic.min + '</button></div></div>' +
     '<div class="cv-media">' +
       '<video playsinline muted loop preload="none" poster="' + ROOT + V.poster + '"><source src="' + ROOT + V.src + '" type="video/mp4"></video>' +
-      '<span class="cv-sound">' + ic.vol + 'Play with sound</span>' +
+      '<button type="button" class="cv-pp" aria-label="Play with sound">' + ic.play + '</button>' +
     '</div>' +
     '<div class="cv-txt"><p class="cv-t">A ' + V.mins + ' minute video of me walking you through this project.</p></div>';
-  var vid = box.querySelector("video"), sound = box.querySelector(".cv-sound"), sizeBtn = box.querySelector('[data-a="size"]');
+  var vid = box.querySelector("video"), pp = box.querySelector(".cv-pp"), sizeBtn = box.querySelector('[data-a="size"]');
   var scrim = null, live = false;
+  /* Move focus only for keyboard users, so a mouse click never leaves a ring behind */
+  var kb = false;
+  document.addEventListener("keydown", function (e) { if (e.key === "Tab" || e.key === "Enter" || e.key === " ") kb = true; }, true);
+  document.addEventListener("pointerdown", function () { kb = false; }, true);
+  function focusKb(el) { if (kb && el && el.focus) el.focus(); }
+  function syncPP() {
+    var playing = live && !vid.paused;
+    pp.innerHTML = playing ? ic.pause : ic.play; pp.classList.toggle("is-playing", playing);
+    pp.setAttribute("aria-label", playing ? "Pause" : (live ? "Play" : "Play with sound"));
+  }
+  vid.addEventListener("play", syncPP); vid.addEventListener("pause", syncPP);
 
   function track(name) { try { if (window.GAAccess && window.GAAccess.track) window.GAAccess.track(name, { case_study: V.project }); } catch (e) { /* no GA */ } }
   function withSound() {
     if (live) { if (vid.paused) vid.play(); else vid.pause(); return; }
     live = true; vid.muted = false; vid.loop = false; vid.currentTime = 0; vid.controls = box.classList.contains("big");
-    sound.style.display = "none"; vid.play().catch(function () {}); track("summary_video_play");
+    vid.play().catch(function () {}); syncPP(); track("summary_video_play");
   }
   var before = null;
   /* Grow and shrink from where the card actually is: measure before and after, then animate the difference */
@@ -120,10 +142,10 @@
       scrim = document.createElement("div"); scrim.className = "cv-scrim"; scrim.addEventListener("click", function () { setBig(false); });
       document.body.appendChild(scrim); requestAnimationFrame(function () { scrim && scrim.classList.add("in"); });
       if (!live) withSound(); track("summary_video_expand");
-      sizeBtn.focus();
+      focusKb(sizeBtn);
     } else {
       if (scrim) { scrim.remove(); scrim = null; }
-      if (before && before.focus && document.contains(before) && !box.contains(before)) { try { before.focus(); } catch (e) {} }
+      if (before && before.focus && document.contains(before) && !box.contains(before)) { try { focusKb(before); } catch (e) {} }
       before = null;
     }
   }
@@ -136,12 +158,19 @@
   function showDock(focus) {
     if (!dock.isConnected) document.body.appendChild(dock);
     try { window.LiquidGlass && window.LiquidGlass.refresh(); } catch (e) { /* glass is optional */ }
-    requestAnimationFrame(function () { requestAnimationFrame(function () { dock.classList.add("in"); if (focus) dock.focus(); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { dock.classList.add("in"); if (focus) focusKb(dock); }); });
   }
   function minimise() {
     var hadFocus = box.contains(document.activeElement);
     vid.pause();
-    function tuck() { box.classList.add("min"); box.setAttribute("aria-hidden", "true"); showDock(hadFocus); }
+    function tuck() {
+      /* shrink the card into the pill: both sit bottom-left, so scale toward that corner */
+      if (!dock.isConnected) document.body.appendChild(dock);
+      var k = dock.offsetWidth && box.offsetWidth ? Math.max(.2, dock.offsetWidth / box.offsetWidth) : .4;
+      box.style.setProperty("--k", k.toFixed(3));
+      if (!kb && box.contains(document.activeElement)) document.activeElement.blur();
+      box.classList.add("min"); box.setAttribute("aria-hidden", "true"); showDock(hadFocus);
+    }
     if (box.classList.contains("big")) flip(function () { setBigNow(false); }, tuck); else tuck();
     try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
     track("summary_video_minimise");
@@ -151,13 +180,19 @@
     box.classList.remove("min"); box.removeAttribute("aria-hidden");
     if (!box.isConnected) { document.body.appendChild(box); requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("in"); }); }); }
     if (!live && !still && !light) vid.play().catch(function () {});
-    if (focus) setTimeout(function () { sizeBtn.focus(); }, 60);
+    if (focus) setTimeout(function () { focusKb(sizeBtn); }, 60);
     try { sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ }
     track("summary_video_restore");
   }
   box.addEventListener("click", function (e) {
     var b = e.target.closest(".cv-btn");
     if (b) { e.stopPropagation(); if (b.dataset.a === "min") minimise(); else setBig(!box.classList.contains("big")); return; }
+    if (e.target.closest(".cv-pp")) {
+      e.stopPropagation();
+      if (!live) { setBig(true); return; } // first play: open the big view with sound
+      if (vid.paused) vid.play().catch(function () {}); else vid.pause();
+      return;
+    }
     if (!e.target.closest(".cv-media")) return;
     if (!box.classList.contains("big")) { setBig(true); if (live && vid.paused) vid.play().catch(function () {}); return; }
     if (!(live && e.target === vid)) withSound();
