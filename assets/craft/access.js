@@ -601,7 +601,7 @@
 
   /* Summary video mini player on unlocked case pages (assets/craft/case-video.js decides which pages) */
   function loadCaseVideo() {
-    if (window.GA_LOCK_PAGE || document.getElementById("cv-js")) return;
+    if (document.getElementById("cv-js") || document.getElementById("lk-nda")) return;
     if (!/craft-contextual-chat(-detailed)?\.html$/.test(location.pathname)) return;
     var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=1"; s.defer = true;
     document.body.appendChild(s);

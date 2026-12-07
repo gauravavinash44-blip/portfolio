@@ -14,7 +14,7 @@
   var ROOT = me ? me.replace(/assets\/craft\/case-video\.js(\?.*)?$/, "") : new URL("./", location.href).href;
   var page = location.pathname.split("/").pop() || "index.html";
   var V = VIDEOS[page];
-  if (!V || window.GA_LOCK_PAGE || document.getElementById("lk-nda")) return;
+  if (!V || document.getElementById("lk-nda")) return; // lk-nda = the lock screen is showing (GA_LOCK_PAGE stays set after unlock, so it can't be used)
   var KEY = "cv-closed:" + page;
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* private mode */ }
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
