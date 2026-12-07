@@ -599,7 +599,16 @@
 
   window.GAAccess = { lockOn: LOCK_ON, wall: WALL, unlocked: unlocked, company: company, track: track, key: savedKey, saveKey: saveKey, open: openPopup, intercept: intercept, mountLock: mountLock };
 
+  /* Summary video mini player on unlocked case pages (assets/craft/case-video.js decides which pages) */
+  function loadCaseVideo() {
+    if (document.getElementById("cv-js") || document.getElementById("lk-nda")) return;
+    if (!/craft-contextual-chat(-detailed)?\.html$/.test(location.pathname)) return;
+    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=2"; s.defer = true;
+    document.body.appendChild(s);
+  }
+
   function ready() {
+    loadCaseVideo();
     showGreeting();
     flushQueue();
     if (fromLink && !window.GA_LOCK_PAGE) track("case_unlock", { method: "link", company: company() });
