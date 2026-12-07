@@ -25,13 +25,15 @@
     /* Book a call and Say hello cards: the same glass as the Home/Projects switch and search */
     { sel: ".cr-hero .cr-agenda.cr-glass, .cr-hero .cr-hello.cr-glass", light: false },
     { sel: ".cm-bar > .cm-pill", light: true },
+    /* Case summary video, minimised to the left edge */
+    { sel: ".cv-dock", light: true },
     /* Projects view: the tabs, back button and story arrows float over the scrolling cards */
     { sel: ".cpg-tabs, .cpg .cpg-back, .cpg-nav .cpg-round:not(.cpg-round--blue):not(.cpg-round--white)", dark: true }
   ];
   var MAG = [
     ".cr-iconbtn--glass", ".cr-chip--btn", ".cr-row-go", ".cr-preview-go", ".cr-rp-play",
     ".cr-hello-go", ".cr-hero .cr-iconbtn--solid", ".cr-mstat-link--icon", ".cm-bar > a.cm-pill", ".cm-next-go",
-    ".cpg .cpg-back", ".cpg-cs-go", ".cpg-nav .cpg-round", ".cpg-pip"
+    ".cpg .cpg-back", ".cpg-cs-go", ".cpg-nav .cpg-round", ".cpg-pip", ".cv-dock"
   ].join(",");
 
   var glass = [], mags = [];

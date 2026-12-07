@@ -1,8 +1,9 @@
 /* Case study summary video: a small player that slides in from the bottom left, like YouTube's mini player.
    Loaded by access.js only on the unlocked pages listed in VIDEOS (never on the lock screen).
-   - Appears 10 seconds after the page opens. Muted preview plays on loop (captions are in the video).
+   - Appears 4 seconds after the page opens. Muted preview plays on loop (captions are in the video).
    - Click the video: restarts with sound. Expand: plays large in the middle of the screen.
-   - Close: hidden for the rest of the visit (sessionStorage), so it doesn't nag.
+   - No close: minimise tucks it into a liquid-glass tab on the left edge; tap the tab to bring it back.
+     Minimised is remembered for the visit (sessionStorage), so it doesn't pop up again on reload.
    - prefers-reduced-motion: no slide and no autoplay, just the poster. */
 (function () {
   "use strict";
@@ -15,8 +16,8 @@
   var page = location.pathname.split("/").pop() || "index.html";
   var V = VIDEOS[page];
   if (!V || document.getElementById("lk-nda")) return; // lk-nda = the lock screen is showing (GA_LOCK_PAGE stays set after unlock, so it can't be used)
-  var KEY = "cv-closed:" + page;
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* private mode */ }
+  var KEY = "cv-min:" + page, startMin = false;
+  try { startMin = !!sessionStorage.getItem(KEY); } catch (e) { /* private mode */ }
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Don't pull the 8 MB file for a muted preview on phones, Save-Data or slow links: poster until tapped */
   var conn = navigator.connection || {};
@@ -43,11 +44,23 @@
     ".cv-scrim{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}" +
     ".cv-scrim.in{opacity:1}" +
     "@media (max-width:560px){.cv{left:12px;bottom:12px;width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-sound{font-size:11px;padding:5px 8px}.cv.big{bottom:50%;left:50%;width:calc(100vw - 24px)}}" +
-    "@media (prefers-reduced-motion:reduce){.cv,.cv-scrim{transition:none}}";
+    ".cv.min{transform:translateX(calc(-100% - 40px)) scale(.6);opacity:0;pointer-events:none}" +
+    /* the dock: a glass tab on the left edge (liquid-glass.js adds the rim, glare and lens) */
+    ".cv-dock{position:fixed;left:0;top:50%;z-index:950;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 12px 8px;border:0;border-radius:0 22px 22px 0;" +
+    "background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:#1f1f23;font:inherit;cursor:pointer;" +
+    "transform:translate(-110%,-50%);transition:transform .5s cubic-bezier(.16,1,.3,1)}" +
+    ".cv-dock.in{transform:translate(0,-50%)}" +
+    ".cv-dock:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}" +
+    ".cv-dock-thumb{position:relative;width:44px;height:44px;border-radius:14px;background:#0b0b0b center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.18)}" +
+    ".cv-dock-thumb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(10,10,14,.38)}" +
+    ".cv-dock-thumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -3px;border-left:11px solid #fff;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}" +
+    ".cv-dock-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap}" +
+    "@media (max-width:560px){.cv-dock{padding:8px 8px 10px 6px;border-radius:0 18px 18px 0}.cv-dock-thumb{width:36px;height:36px;border-radius:11px}.cv-dock-t{font-size:11px}}" +
+    "@media (prefers-reduced-motion:reduce){.cv,.cv-scrim,.cv-dock{transition:none}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   var ic = {
-    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
     big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
     small: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>',
     vol: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>'
@@ -57,7 +70,7 @@
   box.className = "cv"; box.setAttribute("aria-label", V.project + " summary video");
   box.innerHTML =
     '<div class="cv-bar"><span class="cv-tag">Project summary · ' + V.mins + ' min</span>' +
-      '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="close" aria-label="Close video">' + ic.x + '</button></div></div>' +
+      '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="min" aria-label="Minimise video to the side">' + ic.min + '</button></div></div>' +
     '<div class="cv-media">' +
       '<video playsinline muted loop preload="none" poster="' + ROOT + V.poster + '"><source src="' + ROOT + V.src + '" type="video/mp4"></video>' +
       '<span class="cv-sound">' + ic.vol + 'Tap to watch with sound</span>' +
@@ -91,14 +104,36 @@
       before = null;
     }
   }
-  function close() {
-    setBig(false); vid.pause(); box.classList.remove("in");
-    setTimeout(function () { box.remove(); }, 600);
+  var dock = document.createElement("button");
+  dock.type = "button"; dock.className = "cv-dock";
+  dock.setAttribute("aria-label", "Open the " + V.project + " summary video, " + V.mins + " minutes");
+  dock.innerHTML = '<span class="cv-dock-thumb" style="background-image:url(\'' + ROOT + V.poster + '\')"></span><span class="cv-dock-t">Summary · ' + V.mins + ' min</span>';
+  dock.addEventListener("click", function () { restore(true); });
+
+  function showDock(focus) {
+    if (!dock.isConnected) document.body.appendChild(dock);
+    try { window.LiquidGlass && window.LiquidGlass.refresh(); } catch (e) { /* glass is optional */ }
+    requestAnimationFrame(function () { requestAnimationFrame(function () { dock.classList.add("in"); if (focus) dock.focus(); }); });
+  }
+  function minimise() {
+    var hadFocus = box.contains(document.activeElement);
+    setBig(false); vid.pause(); box.classList.add("min"); box.setAttribute("aria-hidden", "true");
+    showDock(hadFocus);
     try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
+    track("summary_video_minimise");
+  }
+  function restore(focus) {
+    dock.classList.remove("in");
+    box.classList.remove("min"); box.removeAttribute("aria-hidden");
+    if (!box.isConnected) { document.body.appendChild(box); requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("in"); }); }); }
+    if (!live && !still && !light) vid.play().catch(function () {});
+    if (focus) setTimeout(function () { sizeBtn.focus(); }, 60);
+    try { sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ }
+    track("summary_video_restore");
   }
   box.addEventListener("click", function (e) {
     var b = e.target.closest(".cv-btn");
-    if (b) { e.stopPropagation(); if (b.dataset.a === "close") close(); else setBig(!box.classList.contains("big")); return; }
+    if (b) { e.stopPropagation(); if (b.dataset.a === "min") minimise(); else setBig(!box.classList.contains("big")); return; }
     if (e.target.closest(".cv-media") && !(live && e.target === vid)) withSound();
   });
   document.addEventListener("keydown", function (e) {
@@ -113,10 +148,22 @@
     else if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
 
+  function prime() {
+    if (still || light || vid.preload === "auto") return;
+    vid.preload = "auto";
+    vid.addEventListener("loadedmetadata", function () { if (!live) vid.currentTime = V.preview || 0; }, { once: true });
+  }
   setTimeout(function () {
     document.body.appendChild(box);
+    if (startMin) {
+      /* minimised earlier this visit: come back as the side tab, not the full card */
+      box.classList.add("min"); box.setAttribute("aria-hidden", "true"); prime(); showDock(false);
+      requestAnimationFrame(function () { box.classList.add("in"); });
+      track("summary_video_docked");
+      return;
+    }
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("in"); }); });
-    if (!still && !light) { vid.preload = "auto"; vid.addEventListener("loadedmetadata", function () { if (!live) vid.currentTime = V.preview || 0; }, { once: true }); vid.play().catch(function () {}); }
+    prime(); if (!still && !light) vid.play().catch(function () {});
     track("summary_video_shown");
-  }, 10000);
+  }, 4000);
 })();
