@@ -5,7 +5,6 @@
    - No close: minimise shrinks it into a glass pill in the same corner; tap the pill to bring it back.
    - Drag the card or the pill to any of the four corners; it snaps there and remembers it.
    - Hover the video: a play / pause button shows in the middle (always shown on touch screens).
-     Minimised is remembered for the visit (sessionStorage), so it doesn't pop up again on reload.
    - prefers-reduced-motion: no slide and no autoplay, just the poster. */
 (function () {
   "use strict";
@@ -18,8 +17,8 @@
   var page = location.pathname.split("/").pop() || "index.html";
   var V = VIDEOS[page];
   if (!V || document.getElementById("lk-nda")) return; // lk-nda = the lock screen is showing (GA_LOCK_PAGE stays set after unlock, so it can't be used)
-  var KEY = "cv-min:" + page, startMin = false;
-  try { startMin = !!sessionStorage.getItem(KEY); } catch (e) { /* private mode */ }
+  /* every visit to the page starts as the pill and grows into the card; clear the old "stay minimised" flag */
+  try { sessionStorage.removeItem("cv-min:" + page); } catch (e) { /* private mode */ }
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Don't pull the 8 MB file for a muted preview on phones, Save-Data or slow links: poster until tapped */
   var conn = navigator.connection || {};
@@ -203,7 +202,6 @@
         box.offsetWidth; box.style.transition = "";
       }, 470);
     } else if (box.classList.contains("big")) { setBigNow(false); tuck(); } else tuck();
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
     track("summary_video_minimise");
   }
   function restore(focus) {
@@ -212,7 +210,6 @@
     if (!box.isConnected) { document.body.appendChild(box); requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("in"); }); }); }
     if (!live && !still && !light) vid.play().catch(function () {});
     if (focus) setTimeout(function () { focusKb(sizeBtn); }, 60);
-    try { sessionStorage.removeItem(KEY); } catch (e) { /* private mode */ }
     track("summary_video_restore");
   }
   box.addEventListener("click", function (e) {
@@ -286,14 +283,14 @@
     vid.addEventListener("loadedmetadata", function () { if (!live) vid.currentTime = V.preview || 0; }, { once: true });
   }
   /* The pill is there from the moment the page opens. After 4 seconds it grows into the card,
-     unless the visitor minimised it earlier this visit or has already opened it. */
+     unless the visitor has already opened it or is dragging it. */
   document.body.appendChild(box);
   if (!dock.isConnected) document.body.appendChild(dock);
   box.style.setProperty("--k", Math.max(.2, dock.offsetWidth / (box.offsetWidth || 360)).toFixed(3));
   box.classList.add("min", "in"); box.setAttribute("aria-hidden", "true");
   prime(); showDock(false);
-  track(startMin ? "summary_video_docked" : "summary_video_shown");
-  if (!startMin) setTimeout(function () {
+  track("summary_video_shown");
+  setTimeout(function () {
     if (!box.classList.contains("min") || dock.matches(":hover") || dock.classList.contains("drag")) return;
     dock.classList.remove("in");
     box.classList.remove("min"); box.removeAttribute("aria-hidden");
