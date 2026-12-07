@@ -1,6 +1,6 @@
 /* Case study summary video: a small player that slides in from the bottom left, like YouTube's mini player.
    Loaded by access.js only on the unlocked pages listed in VIDEOS (never on the lock screen).
-   - Appears 4 seconds after the page opens. Muted preview plays on loop (captions are in the video).
+   - The pill shows as soon as the page opens; after 4 seconds it grows into the card. Muted preview loops (captions are in the video).
    - Click the video: opens the large view in the middle of the screen and plays with sound.
    - No close: minimise shrinks it into a glass pill in the same corner; tap the pill to bring it back.
    - Drag the card or the pill to any of the four corners; it snaps there and remembers it.
@@ -285,17 +285,18 @@
     vid.preload = "auto";
     vid.addEventListener("loadedmetadata", function () { if (!live) vid.currentTime = V.preview || 0; }, { once: true });
   }
-  setTimeout(function () {
-    document.body.appendChild(box);
-    if (startMin) {
-      /* minimised earlier this visit: come back as the side tab, not the full card */
-      box.classList.add("min"); box.setAttribute("aria-hidden", "true"); prime(); showDock(false);
-      requestAnimationFrame(function () { box.classList.add("in"); });
-      track("summary_video_docked");
-      return;
-    }
-    requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("in"); }); });
-    prime(); if (!still && !light) vid.play().catch(function () {});
-    track("summary_video_shown");
+  /* The pill is there from the moment the page opens. After 4 seconds it grows into the card,
+     unless the visitor minimised it earlier this visit or has already opened it. */
+  document.body.appendChild(box);
+  if (!dock.isConnected) document.body.appendChild(dock);
+  box.style.setProperty("--k", Math.max(.2, dock.offsetWidth / (box.offsetWidth || 360)).toFixed(3));
+  box.classList.add("min", "in"); box.setAttribute("aria-hidden", "true");
+  prime(); showDock(false);
+  track(startMin ? "summary_video_docked" : "summary_video_shown");
+  if (!startMin) setTimeout(function () {
+    if (!box.classList.contains("min") || dock.matches(":hover") || dock.classList.contains("drag")) return;
+    dock.classList.remove("in");
+    box.classList.remove("min"); box.removeAttribute("aria-hidden");
+    if (!still && !light) vid.play().catch(function () {});
   }, 4000);
 })();
