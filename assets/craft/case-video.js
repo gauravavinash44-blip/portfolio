@@ -1,7 +1,7 @@
 /* Case study summary video: a small player that slides in from the bottom left, like YouTube's mini player.
    Loaded by access.js only on the unlocked pages listed in VIDEOS (never on the lock screen).
    - Appears 4 seconds after the page opens. Muted preview plays on loop (captions are in the video).
-   - Click the video: restarts with sound. Expand: plays large in the middle of the screen.
+   - Click the video: opens the large view in the middle of the screen and plays with sound.
    - No close: minimise tucks it into a liquid-glass tab on the left edge; tap the tab to bring it back.
      Minimised is remembered for the visit (sessionStorage), so it doesn't pop up again on reload.
    - prefers-reduced-motion: no slide and no autoplay, just the poster. */
@@ -47,17 +47,27 @@
     ".cv.min{transform:translateX(calc(-100% - 40px)) scale(.6);opacity:0;pointer-events:none}" +
     /* the dock: a glass tab on the left edge (liquid-glass.js adds the rim, glare and lens) */
     ".cv-dock{position:fixed;left:0;top:50%;z-index:950;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 12px 8px;border:0;border-radius:0 22px 22px 0;" +
-    "background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:#1f1f23;font:inherit;cursor:pointer;" +
-    "transform:translate(-110%,-50%);transition:transform .5s cubic-bezier(.16,1,.3,1)}" +
+    "background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.02) 100%),linear-gradient(rgba(60,48,60,.46),rgba(60,48,60,.56));" +
+    "-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:#fff;font:inherit;cursor:pointer;" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px -12px rgba(30,20,40,.45);transform:translate(-110%,-50%);transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s ease}" +
     ".cv-dock.in{transform:translate(0,-50%)}" +
+    /* same smoky glass as the home's Home/Projects switch and search; darker on hover like them */
+    ".cv-dock.lg:hover{background:linear-gradient(155deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.03) 100%),linear-gradient(rgba(44,34,44,.6),rgba(44,34,44,.68))}" +
     ".cv-dock:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}" +
     ".cv-dock-thumb{position:relative;width:44px;height:44px;border-radius:14px;background:#0b0b0b center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.18)}" +
     ".cv-dock-thumb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(10,10,14,.38)}" +
     ".cv-dock-thumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -3px;border-left:11px solid #fff;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}" +
-    ".cv-dock-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap}" +
+    ".cv-dock-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.25)}" +
     "@media (max-width:560px){.cv-dock{padding:8px 8px 10px 6px;border-radius:0 18px 18px 0}.cv-dock-thumb{width:36px;height:36px;border-radius:11px}.cv-dock-t{font-size:11px}}" +
     "@media (prefers-reduced-motion:reduce){.cv,.cv-scrim,.cv-dock{transition:none}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  /* The dock uses the site's liquid glass (rim light, cursor glare, lens, magnetic lean). Pull it in if this page doesn't have it. */
+  if (!window.__lg) {
+    if (!document.querySelector('link[href*="liquid-glass.css"]')) { var lc = document.createElement("link"); lc.rel = "stylesheet"; lc.href = ROOT + "assets/craft/liquid-glass.css?v=4"; document.head.appendChild(lc); }
+    var lj = document.createElement("script"); lj.src = ROOT + "assets/craft/liquid-glass.js?v=6"; lj.defer = true;
+    lj.onload = function () { try { if (dock.isConnected) window.LiquidGlass.refresh(); } catch (e) {} };
+    document.head.appendChild(lj);
+  }
 
   var ic = {
     min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
@@ -73,7 +83,7 @@
       '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="min" aria-label="Minimise video to the side">' + ic.min + '</button></div></div>' +
     '<div class="cv-media">' +
       '<video playsinline muted loop preload="none" poster="' + ROOT + V.poster + '"><source src="' + ROOT + V.src + '" type="video/mp4"></video>' +
-      '<span class="cv-sound">' + ic.vol + 'Tap to watch with sound</span>' +
+      '<span class="cv-sound">' + ic.vol + 'Play with sound</span>' +
     '</div>' +
     '<div class="cv-txt"><p class="cv-t">Short on time? Watch the whole project in ' + V.mins + ' minutes.</p>' +
     '<p class="cv-s">The problem, the research, the six key decisions and what changed, narrated by me.</p></div>';
@@ -83,13 +93,14 @@
   function track(name) { try { if (window.GAAccess && window.GAAccess.track) window.GAAccess.track(name, { case_study: V.project }); } catch (e) { /* no GA */ } }
   function withSound() {
     if (live) { if (vid.paused) vid.play(); else vid.pause(); return; }
-    live = true; vid.muted = false; vid.loop = false; vid.currentTime = 0; vid.controls = true;
+    live = true; vid.muted = false; vid.loop = false; vid.currentTime = 0; vid.controls = box.classList.contains("big");
     sound.style.display = "none"; vid.play().catch(function () {}); track("summary_video_play");
   }
   var before = null;
   function setBig(on) {
     if (on) before = document.activeElement;
     box.classList.toggle("big", on);
+    if (live) vid.controls = on; // small card: no native controls, a tap opens the big view
     if (on) { box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); }
     else { box.removeAttribute("role"); box.removeAttribute("aria-modal"); }
     sizeBtn.innerHTML = on ? ic.small : ic.big; sizeBtn.setAttribute("aria-label", on ? "Shrink video" : "Expand video");
@@ -134,7 +145,9 @@
   box.addEventListener("click", function (e) {
     var b = e.target.closest(".cv-btn");
     if (b) { e.stopPropagation(); if (b.dataset.a === "min") minimise(); else setBig(!box.classList.contains("big")); return; }
-    if (e.target.closest(".cv-media") && !(live && e.target === vid)) withSound();
+    if (!e.target.closest(".cv-media")) return;
+    if (!box.classList.contains("big")) { setBig(true); if (live && vid.paused) vid.play().catch(function () {}); return; }
+    if (!(live && e.target === vid)) withSound();
   });
   document.addEventListener("keydown", function (e) {
     if (!box.classList.contains("big")) return;
