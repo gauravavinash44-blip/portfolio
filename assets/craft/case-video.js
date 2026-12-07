@@ -3,6 +3,7 @@
    - Appears 4 seconds after the page opens. Muted preview plays on loop (captions are in the video).
    - Click the video: opens the large view in the middle of the screen and plays with sound.
    - No close: minimise shrinks it into a glass pill in the same corner; tap the pill to bring it back.
+   - Drag the card or the pill to any of the four corners; it snaps there and remembers it.
    - Hover the video: a play / pause button shows in the middle (always shown on touch screens).
      Minimised is remembered for the visit (sessionStorage), so it doesn't pop up again on reload.
    - prefers-reduced-motion: no slide and no autoplay, just the poster. */
@@ -25,12 +26,20 @@
   var light = (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) || conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || "");
 
   var css = "" +
-    ".cv{position:fixed;left:24px;bottom:24px;z-index:950;width:360px;max-width:calc(100vw - 32px);color:#1f1f23;border-radius:18px;overflow:hidden;" +
+    ".cv{position:fixed;z-index:950;width:360px;max-width:calc(100vw - 32px);color:#1f1f23;border-radius:18px;overflow:hidden;" +
     /* the same white glass as the case page's Home pill (liquid-glass.js adds the rim, glare and lens) */
     "background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);" +
-    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(10,10,20,.07),0 24px 60px -18px rgba(30,20,60,.3);font:inherit;transform:translateX(calc(-100% - 40px));opacity:0;" +
-    "transform-origin:0 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s ease}" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(10,10,20,.07),0 24px 60px -18px rgba(30,20,60,.3);font:inherit;transform:translateX(var(--off));opacity:0;" +
+    "transform-origin:var(--org);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s ease}" +
     ".cv.in{transform:none;opacity:1}" +
+    /* four corners, like YouTube's mini player: drag the card or the pill and it snaps to the nearest one */
+    ".cv,.cv-dock{--g:24px;--gt:84px;--off:calc(-100% - 40px);--org:0 100%}" +
+    ".cv[data-c=bl],.cv-dock[data-c=bl]{left:var(--g);bottom:var(--g);right:auto;top:auto}" +
+    ".cv[data-c=br],.cv-dock[data-c=br]{right:var(--g);bottom:var(--g);left:auto;top:auto;--off:calc(100% + 40px);--org:100% 100%}" +
+    ".cv[data-c=tl],.cv-dock[data-c=tl]{left:var(--g);top:var(--gt);right:auto;bottom:auto;--org:0 0}" +
+    ".cv[data-c=tr],.cv-dock[data-c=tr]{right:var(--g);top:var(--gt);left:auto;bottom:auto;--off:calc(100% + 40px);--org:100% 0}" +
+    "@media (max-width:560px){.cv,.cv-dock{--g:12px;--gt:72px}}" +
+    ".cv:not(.big){touch-action:none;-webkit-user-select:none;user-select:none}.cv.drag,.cv-dock.drag{transition:none!important;cursor:grabbing;z-index:960}.cv.drag *{cursor:grabbing}" +
     ".cv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px}" +
     ".cv-media{position:relative;aspect-ratio:16/9;background:#0b0b0b;cursor:pointer}" +
     ".cv-media video{display:block;width:100%;height:100%;object-fit:cover}" +
@@ -52,12 +61,12 @@
     ".cv.big .cv-txt{display:none}" +
     ".cv-scrim{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}" +
     ".cv-scrim.in{opacity:1}" +
-    "@media (max-width:560px){.cv{left:12px;bottom:12px;width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-pp{width:44px;height:44px;margin:-22px 0 0 -22px}.cv-pp svg{width:18px;height:18px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
+    "@media (max-width:560px){.cv{width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-pp{width:44px;height:44px;margin:-22px 0 0 -22px}.cv-pp svg{width:18px;height:18px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
     ".cv.min{transform:scale(var(--k,.4));opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease .1s}" +
     /* the dock: a small glass pill in the same bottom-left spot as the card (liquid-glass.js adds the rim, glare and lens) */
-    ".cv-dock{position:fixed;left:24px;bottom:24px;z-index:950;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border:0;border-radius:999px;" +
+    ".cv-dock{position:fixed;z-index:950;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border:0;border-radius:999px;" +
     "background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);color:#1f1f23;font:inherit;cursor:pointer;" +
-    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -8px rgba(30,20,60,.22);transform-origin:0 100%;transform:scale(.7);opacity:0;pointer-events:none;" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -8px rgba(30,20,60,.22);transform-origin:var(--org);transform:scale(.7);opacity:0;pointer-events:none;touch-action:none;" +
     "transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .25s ease,background .3s ease}" +
     ".cv-dock.in{transform:none;opacity:1;pointer-events:auto;transition-delay:.15s,.15s,0s}" +
     ".cv-dock.lg:hover{background:rgba(255,255,255,.82)}" +
@@ -66,7 +75,7 @@
     ".cv-dock-thumb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(10,10,14,.35)}" +
     ".cv-dock-thumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -3px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}" +
     ".cv-dock-t{font-size:13px;font-weight:600;white-space:nowrap}" +
-    "@media (max-width:560px){.cv-dock{left:12px;bottom:12px;padding:5px 14px 5px 5px}.cv-dock-thumb{width:34px;height:34px}.cv-dock-t{font-size:12px}}" +
+    "@media (max-width:560px){.cv-dock{padding:5px 14px 5px 5px}.cv-dock-thumb{width:34px;height:34px}.cv-dock-t{font-size:12px}}" +
     "@media (prefers-reduced-motion:reduce){.cv,.cv-scrim,.cv-dock{transition:none}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   /* The dock uses the site's liquid glass (rim light, cursor glare, lens, magnetic lean). Pull it in if this page doesn't have it. */
@@ -87,7 +96,10 @@
   };
 
   var box = document.createElement("aside");
-  box.className = "cv"; box.setAttribute("aria-label", V.project + " summary video");
+  var CK = "cv-corner", corner = "bl";
+  try { corner = localStorage.getItem(CK) || "bl"; } catch (e) { /* storage blocked */ }
+  if (!/^(tl|tr|bl|br)$/.test(corner)) corner = "bl";
+  box.className = "cv"; box.dataset.c = corner; box.setAttribute("aria-label", V.project + " summary video");
   box.innerHTML =
     '<div class="cv-bar"><span class="cv-tag">Project summary · ' + V.mins + ' min</span>' +
       '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="min" aria-label="Minimise video to the side">' + ic.min + '</button></div></div>' +
@@ -150,10 +162,10 @@
     }
   }
   var dock = document.createElement("button");
-  dock.type = "button"; dock.className = "cv-dock";
+  dock.type = "button"; dock.className = "cv-dock"; dock.dataset.c = corner;
   dock.setAttribute("aria-label", "Open the " + V.project + " summary video, " + V.mins + " minutes");
   dock.innerHTML = '<span class="cv-dock-thumb" style="background-image:url(\'' + ROOT + V.poster + '\')"></span><span class="cv-dock-t">Summary · ' + V.mins + ' min</span>';
-  dock.addEventListener("click", function () { restore(true); });
+  dock.addEventListener("click", function (e) { if (dragged) { e.preventDefault(); return; } restore(true); });
 
   function showDock(focus) {
     if (!dock.isConnected) document.body.appendChild(dock);
@@ -171,7 +183,26 @@
       if (!kb && box.contains(document.activeElement)) document.activeElement.blur();
       box.classList.add("min"); box.setAttribute("aria-hidden", "true"); showDock(hadFocus);
     }
-    if (box.classList.contains("big")) flip(function () { setBigNow(false); }, tuck); else tuck();
+    if (box.classList.contains("big") && !still) {
+      /* from the pop-up straight into the pill: one move, no stop at the small card */
+      if (!dock.isConnected) document.body.appendChild(dock);
+      var a = box.getBoundingClientRect();
+      var tx = dock.offsetLeft, ty = dock.offsetTop, tw = dock.offsetWidth || 160;
+      if (scrim) scrim.classList.remove("in");
+      box.style.transformOrigin = "0 0";
+      box.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease .12s";
+      box.style.transform = "translate(" + (tx - a.left) + "px," + (ty - a.top) + "px) scale(" + (tw / a.width) + ")";
+      box.style.opacity = "0";
+      showDock(hadFocus);
+      setTimeout(function () {
+        box.style.transition = "none"; setBigNow(false);
+        if (!kb && box.contains(document.activeElement)) document.activeElement.blur();
+        box.style.setProperty("--k", Math.max(.2, tw / box.offsetWidth).toFixed(3));
+        box.classList.add("min"); box.setAttribute("aria-hidden", "true");
+        box.style.transform = ""; box.style.opacity = ""; box.style.transformOrigin = "";
+        box.offsetWidth; box.style.transition = "";
+      }, 470);
+    } else if (box.classList.contains("big")) { setBigNow(false); tuck(); } else tuck();
     try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
     track("summary_video_minimise");
   }
@@ -208,6 +239,46 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     else if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   });
+
+  /* ───── Drag to a corner (card and pill). A short press is still a click. ───── */
+  var dragged = false;
+  function setCorner(c) {
+    corner = c; box.dataset.c = c; dock.dataset.c = c;
+    try { localStorage.setItem(CK, c); } catch (e) { /* storage blocked */ }
+  }
+  function draggable(el, canStart) {
+    var sx, sy, on = false, id = null;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || !canStart(e)) return;
+      sx = e.clientX; sy = e.clientY; on = false; dragged = false; id = e.pointerId;
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (id !== e.pointerId) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!on) { if (Math.abs(dx) + Math.abs(dy) < 8) return; on = true; dragged = true; el.classList.add("drag"); }
+      el.style.transform = "translate(" + dx + "px," + dy + "px)";
+    });
+    function end(e) {
+      if (id !== e.pointerId) return; id = null;
+      if (!on) return; on = false;
+      var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var c = (cy < innerHeight / 2 ? "t" : "b") + (cx < innerWidth / 2 ? "l" : "r");
+      setCorner(c);
+      el.style.transform = "";
+      var n = el.getBoundingClientRect();
+      el.style.transform = "translate(" + (r.left - n.left) + "px," + (r.top - n.top) + "px)";
+      el.offsetWidth; el.classList.remove("drag");
+      el.style.transition = "transform .4s cubic-bezier(.2,.8,.2,1)";
+      el.style.transform = "";
+      setTimeout(function () { el.style.transition = ""; }, 420);
+      setTimeout(function () { dragged = false; }, 0);
+      track("summary_video_move_" + c);
+    }
+    document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+  }
+  draggable(box, function (e) { return !box.classList.contains("big") && !box.classList.contains("min") && !e.target.closest(".cv-btn,.cv-pp"); });
+  draggable(dock, function () { return dock.classList.contains("in"); });
+  box.addEventListener("click", function (e) { if (dragged) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
   function prime() {
     if (still || light || vid.preload === "auto") return;
