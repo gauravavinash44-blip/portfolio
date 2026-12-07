@@ -25,7 +25,8 @@
     /* Book a call and Say hello cards: the same glass as the Home/Projects switch and search */
     { sel: ".cr-hero .cr-agenda.cr-glass, .cr-hero .cr-hello.cr-glass", light: false },
     { sel: ".cm-bar > .cm-pill", light: true },
-    /* Case summary video, minimised to the left edge */
+    /* Case summary video: the card and its tab on the left edge */
+    { sel: ".cv", light: false },
     { sel: ".cv-dock", light: false },
     /* Projects view: the tabs, back button and story arrows float over the scrolling cards */
     { sel: ".cpg-tabs, .cpg .cpg-back, .cpg-nav .cpg-round:not(.cpg-round--blue):not(.cpg-round--white)", dark: true }

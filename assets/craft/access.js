@@ -603,7 +603,7 @@
   function loadCaseVideo() {
     if (document.getElementById("cv-js") || document.getElementById("lk-nda")) return;
     if (!/craft-contextual-chat(-detailed)?\.html$/.test(location.pathname)) return;
-    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=4"; s.defer = true;
+    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=5"; s.defer = true;
     document.body.appendChild(s);
   }
 

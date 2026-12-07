@@ -24,26 +24,28 @@
   var light = (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) || conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || "");
 
   var css = "" +
-    ".cv{position:fixed;left:24px;bottom:24px;z-index:950;width:360px;max-width:calc(100vw - 32px);background:#fff;color:#111;border-radius:16px;overflow:hidden;" +
-    "box-shadow:0 24px 60px -18px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06);font:inherit;transform:translateX(calc(-100% - 40px));opacity:0;" +
+    ".cv{position:fixed;left:24px;bottom:24px;z-index:950;width:360px;max-width:calc(100vw - 32px);color:#fff;border-radius:18px;overflow:hidden;" +
+    /* same glass as the home's Book a call / Say hello cards: sheen over smoky tint, heavy blur */
+    "background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.02) 100%),linear-gradient(rgba(64,52,64,.62),rgba(64,52,64,.72));" +
+    "-webkit-backdrop-filter:blur(36px) saturate(1.2);backdrop-filter:blur(36px) saturate(1.2);" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px -18px rgba(20,10,30,.5);font:inherit;transform:translateX(calc(-100% - 40px));opacity:0;" +
     "transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s ease}" +
     ".cv.in{transform:none;opacity:1}" +
     ".cv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px}" +
     ".cv-media{position:relative;aspect-ratio:16/9;background:#0b0b0b;cursor:pointer}" +
     ".cv-media video{display:block;width:100%;height:100%;object-fit:cover}" +
-    ".cv-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:#3c4043}" +
+    ".cv-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.82)}" +
     ".cv-sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:#fff;color:#111;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}" +
     ".cv-btns{display:flex;gap:6px}" +
-    ".cv-btn{width:30px;height:30px;border:0;border-radius:50%;background:#f1f3f4;color:#202124;display:grid;place-items:center;cursor:pointer;padding:0}" +
-    ".cv-btn:hover{background:#e3e5e8}.cv-btn:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}.cv-btn svg{width:15px;height:15px}" +
+    ".cv-btn{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s}" +
+    ".cv-btn:hover{background:rgba(255,255,255,.26)}.cv-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}.cv-btn svg{width:15px;height:15px}" +
     ".cv-txt{padding:12px 14px 14px}" +
-    ".cv-t{font-size:15px;font-weight:650;line-height:1.3;margin:0}" +
-    ".cv-s{font-size:13px;line-height:1.4;color:#5f6368;margin:4px 0 0}" +
-    ".cv.big{left:50%;bottom:50%;width:min(1040px,calc(100vw - 48px));transform:translate(-50%,50%);border-radius:18px;z-index:1001}" +
+    ".cv-t{font-size:14px;font-weight:600;line-height:1.35;margin:0;color:#fff}" +
+    ".cv.big{left:0;right:0;top:0;bottom:0;margin:auto;height:max-content;width:min(1040px,calc(100vw - 48px));transform:none;border-radius:20px;z-index:1001}" +
     ".cv.big .cv-txt,.cv.big .cv-sound{display:none}" +
     ".cv-scrim{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}" +
     ".cv-scrim.in{opacity:1}" +
-    "@media (max-width:560px){.cv{left:12px;bottom:12px;width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-sound{font-size:11px;padding:5px 8px}.cv.big{bottom:50%;left:50%;width:calc(100vw - 24px)}}" +
+    "@media (max-width:560px){.cv{left:12px;bottom:12px;width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-sound{font-size:11px;padding:5px 8px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
     ".cv.min{transform:translateX(calc(-100% - 40px)) scale(.6);opacity:0;pointer-events:none}" +
     /* the dock: a glass tab on the left edge (liquid-glass.js adds the rim, glare and lens) */
     ".cv-dock{position:fixed;left:0;top:50%;z-index:950;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 12px 8px;border:0;border-radius:0 22px 22px 0;" +
@@ -64,7 +66,7 @@
   /* The dock uses the site's liquid glass (rim light, cursor glare, lens, magnetic lean). Pull it in if this page doesn't have it. */
   if (!window.__lg) {
     if (!document.querySelector('link[href*="liquid-glass.css"]')) { var lc = document.createElement("link"); lc.rel = "stylesheet"; lc.href = ROOT + "assets/craft/liquid-glass.css?v=4"; document.head.appendChild(lc); }
-    var lj = document.createElement("script"); lj.src = ROOT + "assets/craft/liquid-glass.js?v=6"; lj.defer = true;
+    var lj = document.createElement("script"); lj.src = ROOT + "assets/craft/liquid-glass.js?v=7"; lj.defer = true;
     lj.onload = function () { try { if (dock.isConnected) window.LiquidGlass.refresh(); } catch (e) {} };
     document.head.appendChild(lj);
   }
@@ -85,8 +87,7 @@
       '<video playsinline muted loop preload="none" poster="' + ROOT + V.poster + '"><source src="' + ROOT + V.src + '" type="video/mp4"></video>' +
       '<span class="cv-sound">' + ic.vol + 'Play with sound</span>' +
     '</div>' +
-    '<div class="cv-txt"><p class="cv-t">Short on time? Watch the whole project in ' + V.mins + ' minutes.</p>' +
-    '<p class="cv-s">The problem, the research, the six key decisions and what changed, narrated by me.</p></div>';
+    '<div class="cv-txt"><p class="cv-t">A ' + V.mins + ' minute video of me walking you through this project.</p></div>';
   var vid = box.querySelector("video"), sound = box.querySelector(".cv-sound"), sizeBtn = box.querySelector('[data-a="size"]');
   var scrim = null, live = false;
 
@@ -97,7 +98,21 @@
     sound.style.display = "none"; vid.play().catch(function () {}); track("summary_video_play");
   }
   var before = null;
-  function setBig(on) {
+  /* Grow and shrink from where the card actually is: measure before and after, then animate the difference */
+  function flip(change, done) {
+    if (still || !box.classList.contains("in")) { change(); if (done) done(); return; }
+    var a = box.getBoundingClientRect();
+    box.style.transition = "none"; change();
+    var b = box.getBoundingClientRect(), k = a.width / b.width;
+    box.style.transformOrigin = "0 0";
+    box.style.transform = "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + k + ")";
+    box.offsetWidth; // commit the start frame
+    box.style.transition = "transform .5s cubic-bezier(.2,.8,.2,1)";
+    box.style.transform = "";
+    setTimeout(function () { box.style.transition = ""; box.style.transformOrigin = ""; if (done) done(); }, 520);
+  }
+  function setBig(on) { flip(function () { setBigNow(on); }); }
+  function setBigNow(on) {
     if (on) before = document.activeElement;
     box.classList.toggle("big", on);
     if (live) vid.controls = on; // small card: no native controls, a tap opens the big view
@@ -128,8 +143,9 @@
   }
   function minimise() {
     var hadFocus = box.contains(document.activeElement);
-    setBig(false); vid.pause(); box.classList.add("min"); box.setAttribute("aria-hidden", "true");
-    showDock(hadFocus);
+    vid.pause();
+    function tuck() { box.classList.add("min"); box.setAttribute("aria-hidden", "true"); showDock(hadFocus); }
+    if (box.classList.contains("big")) flip(function () { setBigNow(false); }, tuck); else tuck();
     try { sessionStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
     track("summary_video_minimise");
   }
