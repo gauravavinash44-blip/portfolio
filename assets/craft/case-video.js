@@ -24,23 +24,22 @@
   var light = (window.matchMedia && window.matchMedia("(max-width: 560px)").matches) || conn.saveData || /(^|-)2g$|3g/.test(conn.effectiveType || "");
 
   var css = "" +
-    ".cv{position:fixed;left:24px;bottom:24px;z-index:950;width:360px;max-width:calc(100vw - 32px);color:#fff;border-radius:18px;overflow:hidden;" +
-    /* same glass as the home's Book a call / Say hello cards: sheen over smoky tint, heavy blur */
-    "background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.02) 100%),linear-gradient(rgba(64,52,64,.62),rgba(64,52,64,.72));" +
-    "-webkit-backdrop-filter:blur(36px) saturate(1.2);backdrop-filter:blur(36px) saturate(1.2);" +
-    "box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px -18px rgba(20,10,30,.5);font:inherit;transform:translateX(calc(-100% - 40px));opacity:0;" +
+    ".cv{position:fixed;left:24px;bottom:24px;z-index:950;width:360px;max-width:calc(100vw - 32px);color:#1f1f23;border-radius:18px;overflow:hidden;" +
+    /* the same white glass as the case page's Home pill (liquid-glass.js adds the rim, glare and lens) */
+    "background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(10,10,20,.07),0 24px 60px -18px rgba(30,20,60,.3);font:inherit;transform:translateX(calc(-100% - 40px));opacity:0;" +
     "transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s ease}" +
     ".cv.in{transform:none;opacity:1}" +
     ".cv-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px}" +
     ".cv-media{position:relative;aspect-ratio:16/9;background:#0b0b0b;cursor:pointer}" +
     ".cv-media video{display:block;width:100%;height:100%;object-fit:cover}" +
-    ".cv-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.82)}" +
+    ".cv-tag{font-size:12px;font-weight:600;letter-spacing:.02em;color:#3c4043}" +
     ".cv-sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:#fff;color:#111;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}" +
     ".cv-btns{display:flex;gap:6px}" +
-    ".cv-btn{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s}" +
-    ".cv-btn:hover{background:rgba(255,255,255,.26)}.cv-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}.cv-btn svg{width:15px;height:15px}" +
+    ".cv-btn{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(20,15,40,.12);color:#202124;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s}" +
+    ".cv-btn:hover{background:#fff}.cv-btn:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}.cv-btn svg{width:15px;height:15px}" +
     ".cv-txt{padding:12px 14px 14px}" +
-    ".cv-t{font-size:14px;font-weight:600;line-height:1.35;margin:0;color:#fff}" +
+    ".cv-t{font-size:14px;font-weight:600;line-height:1.35;margin:0;color:#1f1f23}" +
     ".cv.big{left:0;right:0;top:0;bottom:0;margin:auto;height:max-content;width:min(1040px,calc(100vw - 48px));transform:none;border-radius:20px;z-index:1001}" +
     ".cv.big .cv-txt,.cv.big .cv-sound{display:none}" +
     ".cv-scrim{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}" +
@@ -49,24 +48,22 @@
     ".cv.min{transform:translateX(calc(-100% - 40px)) scale(.6);opacity:0;pointer-events:none}" +
     /* the dock: a glass tab on the left edge (liquid-glass.js adds the rim, glare and lens) */
     ".cv-dock{position:fixed;left:0;top:50%;z-index:950;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 12px 8px;border:0;border-radius:0 22px 22px 0;" +
-    "background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.02) 100%),linear-gradient(rgba(60,48,60,.46),rgba(60,48,60,.56));" +
-    "-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:#fff;font:inherit;cursor:pointer;" +
-    "box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px -12px rgba(30,20,40,.45);transform:translate(-110%,-50%);transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s ease}" +
+    "background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);color:#1f1f23;font:inherit;cursor:pointer;" +
+    "box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -8px rgba(30,20,60,.2);transform:translate(-110%,-50%);transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s ease}" +
     ".cv-dock.in{transform:translate(0,-50%)}" +
-    /* same smoky glass as the home's Home/Projects switch and search; darker on hover like them */
-    ".cv-dock.lg:hover{background:linear-gradient(155deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.03) 100%),linear-gradient(rgba(44,34,44,.6),rgba(44,34,44,.68))}" +
+    ".cv-dock.lg:hover{background:rgba(255,255,255,.82)}" +
     ".cv-dock:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}" +
     ".cv-dock-thumb{position:relative;width:44px;height:44px;border-radius:14px;background:#0b0b0b center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.18)}" +
     ".cv-dock-thumb::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(10,10,14,.38)}" +
     ".cv-dock-thumb::after{content:'';position:absolute;left:50%;top:50%;width:0;height:0;margin:-6px 0 0 -3px;border-left:11px solid #fff;border-top:6.5px solid transparent;border-bottom:6.5px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}" +
-    ".cv-dock-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.25)}" +
+    ".cv-dock-t{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap}" +
     "@media (max-width:560px){.cv-dock{padding:8px 8px 10px 6px;border-radius:0 18px 18px 0}.cv-dock-thumb{width:36px;height:36px;border-radius:11px}.cv-dock-t{font-size:11px}}" +
     "@media (prefers-reduced-motion:reduce){.cv,.cv-scrim,.cv-dock{transition:none}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   /* The dock uses the site's liquid glass (rim light, cursor glare, lens, magnetic lean). Pull it in if this page doesn't have it. */
   if (!window.__lg) {
     if (!document.querySelector('link[href*="liquid-glass.css"]')) { var lc = document.createElement("link"); lc.rel = "stylesheet"; lc.href = ROOT + "assets/craft/liquid-glass.css?v=4"; document.head.appendChild(lc); }
-    var lj = document.createElement("script"); lj.src = ROOT + "assets/craft/liquid-glass.js?v=7"; lj.defer = true;
+    var lj = document.createElement("script"); lj.src = ROOT + "assets/craft/liquid-glass.js?v=8"; lj.defer = true;
     lj.onload = function () { try { if (dock.isConnected) window.LiquidGlass.refresh(); } catch (e) {} };
     document.head.appendChild(lj);
   }
