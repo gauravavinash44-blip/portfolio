@@ -1,4 +1,6 @@
 /* Case study summary video: a small player that slides in from the bottom left, like YouTube's mini player.
+   - Two videos: a 1 minute quick look plays by default (card and pop-up). The pop-up has a switch at the top for the full 5 minute video.
+     When the quick look ends, the pop-up offers "Watch the 5 minute video" and "Read the full case study".
    Loaded by access.js only on the unlocked pages listed in VIDEOS (never on the lock screen).
    - The pill shows as soon as the page opens; after 4 seconds it grows into the card. Muted preview loops (captions are in the video).
    - Click the video: opens the large view in the middle of the screen and plays with sound.
@@ -8,9 +10,14 @@
    - prefers-reduced-motion: no slide and no autoplay, just the poster. */
 (function () {
   "use strict";
+  var D = "assets/craft/case/video/";
+  var CC = { project: "Contextual Chat", detail: "craft-contextual-chat-detailed.html", clips: {
+    short: { src: D + "cc-teaser.mp4", poster: D + "cc-teaser-poster.jpg", mins: 1 },
+    full: { src: D + "cc-summary.mp4", poster: D + "cc-summary-poster.jpg", mins: 5 }
+  } };
   var VIDEOS = {
-    "craft-contextual-chat-detailed.html": { src: "assets/craft/case/video/cc-summary.mp4", poster: "assets/craft/case/video/cc-summary-poster.jpg", mins: 5, project: "Contextual Chat", preview: 21 },
-    "craft-contextual-chat.html": { src: "assets/craft/case/video/cc-summary.mp4", poster: "assets/craft/case/video/cc-summary-poster.jpg", mins: 5, project: "Contextual Chat", preview: 21 }
+    "craft-contextual-chat-detailed.html": CC,
+    "craft-contextual-chat.html": CC
   };
   var me = document.currentScript && document.currentScript.src;
   var ROOT = me ? me.replace(/assets\/craft\/case-video\.js(\?.*)?$/, "") : new URL("./", location.href).href;
@@ -19,6 +26,7 @@
   if (!V || document.getElementById("lk-nda")) return; // lk-nda = the lock screen is showing (GA_LOCK_PAGE stays set after unlock, so it can't be used)
   /* every visit to the page starts as the pill and grows into the card; clear the old "stay minimised" flag */
   try { sessionStorage.removeItem("cv-min:" + page); } catch (e) { /* private mode */ }
+  var cur = "short", C = V.clips.short;
   var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Don't pull the 8 MB file for a muted preview on phones, Save-Data or slow links: poster until tapped */
   var conn = navigator.connection || {};
@@ -54,13 +62,25 @@
     ".cv-btns{display:flex;gap:6px}" +
     ".cv-btn{width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(20,15,40,.12);color:#202124;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s}" +
     ".cv-btn:hover{background:#fff}.cv button:focus{outline:none}.cv-btn:focus-visible{box-shadow:0 0 0 2px rgba(31,31,35,.35)}.cv-btn svg{width:15px;height:15px}" +
+    /* the switch at the top of the pop-up: quick look / full video */
+    ".cv-tabs{display:none;gap:4px;padding:3px;border-radius:999px;background:rgba(20,20,40,.07)}" +
+    ".cv.big .cv-tabs{display:flex}.cv.big .cv-tag{display:none}" +
+    ".cv-tab{border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:#5a5d62;background:transparent;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}" +
+    ".cv-tab:hover{color:#1f1f23}.cv-tab[aria-selected=true]{background:#fff;color:#1f1f23;box-shadow:0 1px 3px rgba(20,15,40,.16)}" +
+    ".cv-tab:focus{outline:none}.cv-tab:focus-visible{box-shadow:0 0 0 2px rgba(31,31,35,.35)}" +
+    /* when the quick look ends: two ways to go deeper */
+    ".cv-end{position:absolute;left:0;right:0;bottom:68px;display:none;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px;pointer-events:none}" +
+    ".cv.big .cv-end.on{display:flex}" +
+    ".cv-end button{pointer-events:auto;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#1f1f23;background:rgba(255,255,255,.86);" +
+    "-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(10,10,20,.12),0 8px 22px -8px rgba(30,20,60,.35);transition:background .2s}" +
+    ".cv-end button:hover{background:#fff}.cv-end button:first-child{background:#1f1f23;color:#fff}.cv-end button:first-child:hover{background:#34343a}.cv-end button:focus{outline:none}.cv-end button:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(31,31,35,.6)}" +
     ".cv-txt{padding:12px 14px 14px}" +
     ".cv-t{font-size:14px;font-weight:600;line-height:1.35;margin:0;color:#1f1f23}" +
     ".cv.big{left:0;right:0;top:0;bottom:0;margin:auto;height:max-content;width:min(1040px,calc(100vw - 48px));transform:none;border-radius:20px;z-index:1001}" +
     ".cv.big .cv-txt{display:none}" +
     ".cv-scrim{position:fixed;inset:0;z-index:1000;background:rgba(10,10,10,.55);opacity:0;transition:opacity .3s}" +
     ".cv-scrim.in{opacity:1}" +
-    "@media (max-width:560px){.cv{width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-btn{width:26px;height:26px}.cv-pp{width:44px;height:44px;margin:-22px 0 0 -22px}.cv-pp svg{width:18px;height:18px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
+    "@media (max-width:560px){.cv{width:224px;border-radius:14px}.cv-txt{display:none}.cv-bar{padding:6px 6px 6px 10px}.cv-tag{font-size:11px}.cv-tab{padding:5px 10px;font-size:12px}.cv-end{position:static;padding:10px 12px 12px;gap:8px}.cv-end button{padding:8px 14px;font-size:13px}.cv-btn{width:26px;height:26px}.cv-pp{width:44px;height:44px;margin:-22px 0 0 -22px}.cv-pp svg{width:18px;height:18px}.cv.big{left:0;bottom:0;width:calc(100vw - 24px)}}" +
     ".cv.min{transform:scale(var(--k,.4));opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease .1s}" +
     /* the dock: a small glass pill in the same bottom-left spot as the card (liquid-glass.js adds the rim, glare and lens) */
     ".cv-dock{position:fixed;z-index:950;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border:0;border-radius:999px;" +
@@ -100,14 +120,17 @@
   if (!/^(tl|tr|bl|br)$/.test(corner)) corner = "bl";
   box.className = "cv"; box.dataset.c = corner; box.setAttribute("aria-label", V.project + " summary video");
   box.innerHTML =
-    '<div class="cv-bar"><span class="cv-tag">Project summary · ' + V.mins + ' min</span>' +
+    '<div class="cv-bar"><span class="cv-tag">Project summary · ' + C.mins + ' min</span>' +
+      '<div class="cv-tabs" role="tablist" aria-label="Choose a video"><button type="button" role="tab" class="cv-tab" data-v="short" aria-selected="true">Quick look · ' + V.clips.short.mins + ' min</button><button type="button" role="tab" class="cv-tab" data-v="full" aria-selected="false">Full video · ' + V.clips.full.mins + ' min</button></div>' +
       '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="min" aria-label="Minimise video to the side">' + ic.min + '</button></div></div>' +
     '<div class="cv-media">' +
-      '<video playsinline muted loop preload="none" poster="' + ROOT + V.poster + '"><source src="' + ROOT + V.src + '" type="video/mp4"></video>' +
+      '<video playsinline muted loop preload="none" poster="' + ROOT + C.poster + '" src="' + ROOT + C.src + '"></video>' +
       '<button type="button" class="cv-pp" aria-label="Play with sound">' + ic.play + '</button>' +
     '</div>' +
-    '<div class="cv-txt"><p class="cv-t">A ' + V.mins + ' minute video of me walking you through this project.</p></div>';
+    '<div class="cv-end"><button type="button" data-e="full">Watch the ' + V.clips.full.mins + ' minute video</button><button type="button" data-e="case">Read the full case study</button></div>' +
+    '<div class="cv-txt"><p class="cv-t">A ' + C.mins + ' minute video of me walking you through this project.</p></div>';
   var vid = box.querySelector("video"), pp = box.querySelector(".cv-pp"), sizeBtn = box.querySelector('[data-a="size"]');
+  var endEl = box.querySelector(".cv-end"), tabs = box.querySelectorAll(".cv-tab"), tagEl = box.querySelector(".cv-tag"), txtEl = box.querySelector(".cv-t");
   var scrim = null, live = false;
   /* Move focus only for keyboard users, so a mouse click never leaves a ring behind */
   var kb = false;
@@ -119,11 +142,14 @@
     pp.innerHTML = playing ? ic.pause : ic.play; pp.classList.toggle("is-playing", playing);
     pp.setAttribute("aria-label", playing ? "Pause" : (live ? "Play" : "Play with sound"));
   }
-  vid.addEventListener("play", syncPP); vid.addEventListener("pause", syncPP);
+  /* the end-of-quick-look buttons show only in the pop-up, only for the short video, only once it has played to the end */
+  function syncEnd() { endEl.classList.toggle("on", cur === "short" && live && vid.ended); }
+  vid.addEventListener("play", function () { syncPP(); syncEnd(); }); vid.addEventListener("pause", syncPP);
+  vid.addEventListener("ended", function () { syncPP(); syncEnd(); track("summary_video_ended_" + cur); });
 
   function track(name) { try { if (window.GAAccess && window.GAAccess.track) window.GAAccess.track(name, { case_study: V.project }); } catch (e) { /* no GA */ } }
   function withSound() {
-    if (live) { if (vid.paused) vid.play(); else vid.pause(); return; }
+    if (live) { if (vid.paused) vid.play().catch(function () {}); else vid.pause(); return; }
     live = true; vid.muted = false; vid.loop = false; vid.currentTime = 0; vid.controls = box.classList.contains("big");
     vid.play().catch(function () {}); syncPP(); track("summary_video_play");
   }
@@ -149,6 +175,7 @@
     if (on) { box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); }
     else { box.removeAttribute("role"); box.removeAttribute("aria-modal"); }
     sizeBtn.innerHTML = on ? ic.small : ic.big; sizeBtn.setAttribute("aria-label", on ? "Shrink video" : "Expand video");
+    syncEnd();
     if (on) {
       scrim = document.createElement("div"); scrim.className = "cv-scrim"; scrim.addEventListener("click", function () { setBig(false); });
       document.body.appendChild(scrim); requestAnimationFrame(function () { scrim && scrim.classList.add("in"); });
@@ -162,8 +189,34 @@
   }
   var dock = document.createElement("button");
   dock.type = "button"; dock.className = "cv-dock"; dock.dataset.c = corner;
-  dock.setAttribute("aria-label", "Open the " + V.project + " summary video, " + V.mins + " minutes");
-  dock.innerHTML = '<span class="cv-dock-thumb" style="background-image:url(\'' + ROOT + V.poster + '\')"></span><span class="cv-dock-t">Summary · ' + V.mins + ' min</span>';
+  dock.innerHTML = '<span class="cv-dock-thumb"></span><span class="cv-dock-t"></span>';
+  var dockThumb = dock.querySelector(".cv-dock-thumb"), dockT = dock.querySelector(".cv-dock-t");
+  /* names, minutes and thumbnail follow whichever video is loaded */
+  function labels() {
+    tagEl.textContent = "Project summary · " + C.mins + " min";
+    txtEl.textContent = "A " + C.mins + " minute video of me walking you through this project.";
+    dockT.textContent = "Summary · " + C.mins + " min";
+    dock.setAttribute("aria-label", "Open the " + V.project + " summary video, " + C.mins + (C.mins === 1 ? " minute" : " minutes"));
+    dockThumb.style.backgroundImage = "url('" + ROOT + C.poster + "')";
+  }
+  labels();
+  /* switch between the quick look and the full video: loads it and plays it with sound */
+  function showClip(k) {
+    if (k === cur) return;
+    cur = k; C = V.clips[k];
+    vid.pause(); vid.poster = ROOT + C.poster; vid.src = ROOT + C.src; vid.preload = "auto"; vid.load();
+    live = true; vid.muted = false; vid.loop = false; vid.controls = box.classList.contains("big");
+    Array.prototype.forEach.call(tabs, function (t) { t.setAttribute("aria-selected", t.dataset.v === k ? "true" : "false"); });
+    labels(); syncEnd(); syncPP();
+    vid.play().catch(function () {});
+    track("summary_video_show_" + k);
+  }
+  function readCase() {
+    track("summary_video_read_case");
+    if (page === V.detail) { setBig(false); return; }
+    var a = document.querySelector('a[href$="' + V.detail + '"]');
+    if (a) a.click(); else location.href = ROOT + V.detail;
+  }
   dock.addEventListener("click", function (e) { if (dragged) { e.preventDefault(); return; } restore(true); });
 
   function showDock(focus) {
@@ -213,6 +266,10 @@
     track("summary_video_restore");
   }
   box.addEventListener("click", function (e) {
+    var tb = e.target.closest(".cv-tab");
+    if (tb) { e.stopPropagation(); showClip(tb.dataset.v); return; }
+    var eb = e.target.closest(".cv-end button");
+    if (eb) { e.stopPropagation(); if (eb.dataset.e === "full") showClip("full"); else readCase(); return; }
     var b = e.target.closest(".cv-btn");
     if (b) { e.stopPropagation(); if (b.dataset.a === "min") minimise(); else setBig(!box.classList.contains("big")); return; }
     if (e.target.closest(".cv-pp")) {
@@ -273,14 +330,14 @@
     }
     document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
   }
-  draggable(box, function (e) { return !box.classList.contains("big") && !box.classList.contains("min") && !e.target.closest(".cv-btn,.cv-pp"); });
+  draggable(box, function (e) { return !box.classList.contains("big") && !box.classList.contains("min") && !e.target.closest(".cv-btn,.cv-pp,.cv-tab,.cv-end"); });
   draggable(dock, function () { return dock.classList.contains("in"); });
   box.addEventListener("click", function (e) { if (dragged) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
   function prime() {
     if (still || light || vid.preload === "auto") return;
     vid.preload = "auto";
-    vid.addEventListener("loadedmetadata", function () { if (!live) vid.currentTime = V.preview || 0; }, { once: true });
+    vid.addEventListener("loadedmetadata", function () { if (!live && C.preview) vid.currentTime = C.preview; }, { once: true });
   }
   /* The pill is there from the moment the page opens. After 4 seconds it grows into the card,
      unless the visitor has already opened it or is dragging it. */
