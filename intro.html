@@ -22,6 +22,10 @@ body.craft #bg{background-color:#a9bfd6}
 .ring{border-radius:50%;border:1px solid rgba(255,255,255,.06);transform:translate(-50%,-50%);left:50%;top:50%}
 .rB{border-radius:50%;border:1px solid rgba(15,14,12,.07);transform:translate(-50%,-50%);left:50%;top:50%}
 .row{left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;white-space:nowrap}
+/* exit lens: two thin glass rings with a warm glow, growing out of the badge */
+.xr{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;display:none;transform:translate(-50%,-50%);
+  border:1.5px solid rgba(255,246,228,.92);
+  box-shadow:0 0 14px 2px rgba(255,226,170,.55),0 0 42px 6px rgba(255,214,150,.22),inset 0 0 16px 1px rgba(255,236,200,.45),inset 0 0 50px 8px rgba(255,255,255,.08)}
 /* ===== Craft styles (?style=glass | orb | flow; "plain" = the original black and cream) ===== */
 #bg,#shade,#glow{position:absolute;inset:0;pointer-events:none}
 #bg{background:#0d0c10 center/cover no-repeat;transform:scale(1.08)}
@@ -62,6 +66,7 @@ body.craft #bg{background-color:#a9bfd6}
   <div id="sA" class="abs" style="inset:0"></div>
   <div id="sB" class="abs" style="inset:0"></div>
   <div id="sD" class="abs" style="inset:0"></div>
+  <div id="xr1" class="xr"></div><div id="xr2" class="xr"></div>
 </div>
 <script src="assets/craft/resonance-bg.js?v=2"></script>
 <script>
@@ -183,7 +188,7 @@ function draw(o,st,size,col,isDot){
 
 const AS=1.405;                /* opening scene stretched: letters take their time to find their places */
 const AEND=FLASH[1]*AS;
-const B0=AEND, B1=B0+1.45, D0=B1, TYPE=[D0+.15,D0+1.05], EXIT=[D0+1.85,D0+2.65], END=EXIT[1];
+const B0=AEND, B1=B0+1.45, D0=B1, TYPE=[D0+.15,D0+1.05], EXIT=[D0+1.85,D0+3.25], END=EXIT[1];
 let _tA=0; const T_A=()=>_tA;
 function render(t){ _tA=t/AS;
   const L=$('loader');
@@ -276,7 +281,7 @@ function render(t){ _tA=t/AS;
     const lb=eout(p(t,D0+.32,D0+.6));$('wLabel').style.opacity=lb;$('wLabel').style.transform=`translateY(${(1-lb)*6}px)`;
     [...$('wTitle').children].forEach((c,i)=>{const k=eout(p(t,D0+.42+i*.025,D0+.72+i*.025));c.style.opacity=k;c.style.transform=`translateY(${(1-k)*10}px)`});
     $('wCol').style.transform=`translate(-50%,${-$('wBadgeWrap').offsetHeight/2}px)`;   /* badge centre = screen centre, where the dot was */
-    const fo=1-eout(p(t,EXIT[0],EXIT[0]+.18));$('wLabel').style.opacity=Math.min(lb,fo);$('wTitle').style.opacity=fo;$('wGlass').style.opacity=$('wShine').style.opacity=Math.min(cl(burst*3),fo);$('wDots').style.opacity=fo;
+    const fo=1;$('wLabel').style.opacity=Math.min(lb,fo);$('wTitle').style.opacity=fo;$('wGlass').style.opacity=$('wShine').style.opacity=Math.min(cl(burst*3),fo);$('wDots').style.opacity=fo;
   }
   if(t>=D0&&!CRAFT){
     $('dText').textContent=type("Welcome to Gaurav's portfolio",p(t,TYPE[0],TYPE[1]));
@@ -289,15 +294,27 @@ function render(t){ _tA=t/AS;
   const ex=p(t,EXIT[0],EXIT[1]);
   if(t>=EXIT[0]+.28&&!render.sent){render.sent=true;try{parent.postMessage('gd-intro-reveal','*')}catch(e){}}
   if(t<EXIT[0])render.sent=false;
+  const LAY=['bg','shade','flow','orb','orbCore','sA','sB'].map($);
+  const setMask=m=>{ if(CRAFT){LAY.forEach(el=>{el.style.webkitMaskImage=el.style.maskImage=m})} else {L.style.webkitMaskImage=L.style.maskImage=m} };
   if(ex>0){
-    const k=1-Math.pow(1-ex,4);                     // fast start, soft landing
     const tr=(CRAFT?$('wBadge'):$('dTile')).getBoundingClientRect();
-    const cx=tr.left+tr.width/2, cy=tr.top+tr.height/2;
-    const R=Math.hypot(Math.max(cx,V.W-cx),Math.max(cy,V.H-cy))*k + tr.width/2*(1-k);
-    const m=`radial-gradient(circle at ${cx}px ${cy}px, transparent ${R}px, #000 ${R+1.5}px)`;
-    L.style.webkitMaskImage=L.style.maskImage=m;
+    const cx=tr.left+tr.width/2, cy=tr.top+tr.height/2, r0=tr.width/2;
+    const far=Math.hypot(Math.max(cx,V.W-cx),Math.max(cy,V.H-cy));
+    /* two rings: the outer one leads, the inner one follows; sharp page inside the inner ring,
+       half sharp between them (the lens), blurred wallpaper outside */
+    const k1=eio(p(ex,.06,1)), k2=eio(p(ex,0,.82));
+    const R1=r0+(far*1.08-r0)*k1, R2=r0*1.3+(far*1.5-r0*1.3)*k2;
+    const fade=1-eio(p(ex,.72,1));            // the last of the blur melts away instead of ending on a hard edge
+    const m=`radial-gradient(circle at ${cx}px ${cy}px, transparent ${R1}px, rgba(0,0,0,${(.5*fade).toFixed(3)}) ${R1+2}px, rgba(0,0,0,${(.62*fade).toFixed(3)}) ${R2-2}px, rgba(0,0,0,${fade.toFixed(3)}) ${R2}px)`;
+    setMask(m);
+    if(CRAFT){
+      [[$('xr1'),R1],[$('xr2'),R2]].forEach(([el,R],i)=>{el.style.display='block';el.style.left=cx+'px';el.style.top=cy+'px';el.style.width=el.style.height=(R*2)+'px';
+        el.style.opacity=(Math.min(1,ex*6)*(1-eio(p(ex,i?.55:.68,i?.9:1)))).toFixed(3)});
+      /* the badge and welcome line stay on top while the rings open, then lift away */
+      const go=eio(p(ex,.32,.7));$('sD').style.opacity=1-go;$('sD').style.transform=`scale(${1+go*.06})`;
+    }
     if(!CRAFT)$('dRow').style.opacity=1-eout(p(t,EXIT[0],EXIT[0]+.18));
-  }else{L.style.webkitMaskImage=L.style.maskImage='none'}
+  }else{setMask('none');if(CRAFT){$('xr1').style.display=$('xr2').style.display='none';$('sD').style.opacity=1;$('sD').style.transform='none'}}
 }
 
 /* ---------- Craft themes ---------- */
