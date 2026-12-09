@@ -17,7 +17,11 @@
   } };
   var VIDEOS = {
     "craft-contextual-chat-detailed.html": CC,
-    "craft-contextual-chat.html": CC
+    "craft-contextual-chat.html": CC,
+    /* Deal Room has only the quick look: no video switch, and the end offers just the case study */
+    "craft-deal-room.html": { project: "Deal Room", detail: "craft-deal-room.html", clips: {
+      short: { src: D + "dr-teaser.mp4", poster: D + "dr-teaser-poster.jpg", mins: 1 }
+    } }
   };
   var me = document.currentScript && document.currentScript.src;
   var ROOT = me ? me.replace(/assets\/craft\/case-video\.js(\?.*)?$/, "") : new URL("./", location.href).href;
@@ -64,7 +68,7 @@
     ".cv-btn:hover{background:#fff}.cv button:focus{outline:none}.cv-btn:focus-visible{box-shadow:0 0 0 2px rgba(31,31,35,.35)}.cv-btn svg{width:15px;height:15px}" +
     /* the switch at the top of the pop-up: quick look / full video */
     ".cv-tabs{display:none;gap:4px;padding:3px;border-radius:999px;background:rgba(20,20,40,.07)}" +
-    ".cv.big .cv-tabs{display:flex}.cv.big .cv-tag{display:none}" +
+    ".cv.big .cv-tabs{display:flex}.cv.big .cv-bar:has(.cv-tabs) .cv-tag{display:none}" +
     ".cv-tab{border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;color:#5a5d62;background:transparent;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,box-shadow .2s}" +
     ".cv-tab:hover{color:#1f1f23}.cv-tab[aria-selected=true]{background:#fff;color:#1f1f23;box-shadow:0 1px 3px rgba(20,15,40,.16)}" +
     ".cv-tab:focus{outline:none}.cv-tab:focus-visible{box-shadow:0 0 0 2px rgba(31,31,35,.35)}" +
@@ -121,13 +125,13 @@
   box.className = "cv"; box.dataset.c = corner; box.setAttribute("aria-label", V.project + " summary video");
   box.innerHTML =
     '<div class="cv-bar"><span class="cv-tag">Project summary · ' + C.mins + ' min</span>' +
-      '<div class="cv-tabs" role="tablist" aria-label="Choose a video"><button type="button" role="tab" class="cv-tab" data-v="short" aria-selected="true">Quick look · ' + V.clips.short.mins + ' min</button><button type="button" role="tab" class="cv-tab" data-v="full" aria-selected="false">Full video · ' + V.clips.full.mins + ' min</button></div>' +
+      (V.clips.full ? '<div class="cv-tabs" role="tablist" aria-label="Choose a video"><button type="button" role="tab" class="cv-tab" data-v="short" aria-selected="true">Quick look · ' + V.clips.short.mins + ' min</button><button type="button" role="tab" class="cv-tab" data-v="full" aria-selected="false">Full video · ' + V.clips.full.mins + ' min</button></div>' : '') +
       '<div class="cv-btns"><button type="button" class="cv-btn" data-a="size" aria-label="Expand video">' + ic.big + '</button><button type="button" class="cv-btn" data-a="min" aria-label="Minimise video to the side">' + ic.min + '</button></div></div>' +
     '<div class="cv-media">' +
       '<video playsinline muted loop preload="none" poster="' + ROOT + C.poster + '" src="' + ROOT + C.src + '"></video>' +
       '<button type="button" class="cv-pp" aria-label="Play with sound">' + ic.play + '</button>' +
     '</div>' +
-    '<div class="cv-end"><button type="button" data-e="full">Watch the ' + V.clips.full.mins + ' minute video</button><button type="button" data-e="case">Read the full case study</button></div>' +
+    '<div class="cv-end">' + (V.clips.full ? '<button type="button" data-e="full">Watch the ' + V.clips.full.mins + ' minute video</button>' : '') + '<button type="button" data-e="case">Read the full case study</button></div>' +
     '<div class="cv-txt"><p class="cv-t">A ' + C.mins + ' minute video of me walking you through this project.</p></div>';
   var vid = box.querySelector("video"), pp = box.querySelector(".cv-pp"), sizeBtn = box.querySelector('[data-a="size"]');
   var endEl = box.querySelector(".cv-end"), tabs = box.querySelectorAll(".cv-tab"), tagEl = box.querySelector(".cv-tag"), txtEl = box.querySelector(".cv-t");
@@ -202,7 +206,7 @@
   labels();
   /* switch between the quick look and the full video: loads it and plays it with sound */
   function showClip(k) {
-    if (k === cur) return;
+    if (k === cur || !V.clips[k]) return;
     cur = k; C = V.clips[k];
     vid.pause(); vid.poster = ROOT + C.poster; vid.src = ROOT + C.src; vid.preload = "auto"; vid.load();
     live = true; vid.muted = false; vid.loop = false; vid.controls = box.classList.contains("big");

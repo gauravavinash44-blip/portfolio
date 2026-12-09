@@ -602,8 +602,8 @@
   /* Summary video mini player on unlocked case pages (assets/craft/case-video.js decides which pages) */
   function loadCaseVideo() {
     if (document.getElementById("cv-js") || document.getElementById("lk-nda")) return;
-    if (!/craft-contextual-chat(-detailed)?\.html$/.test(location.pathname)) return;
-    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=11"; s.defer = true;
+    if (!/(craft-contextual-chat(-detailed)?|craft-deal-room)\.html$/.test(location.pathname)) return;
+    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=12"; s.defer = true;
     document.body.appendChild(s);
   }
 
