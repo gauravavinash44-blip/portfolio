@@ -56,18 +56,45 @@
     var cover=document.createElement('div'); cover.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#a9bfd6 url(./assets/craft/wallpapers/'+wp+'-blur.jpg) 48% 30%/cover no-repeat;filter:blur(6px);transform:scale(1.08)';
     var fr=document.createElement('iframe'); fr.title=''; fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
     fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:transparent;color-scheme:normal';
-    document.body.appendChild(cover); document.body.appendChild(fr);
+    /* focus pull (HBO-style glass intro): three blur layers over the live page, each with a hole that
+       grows from the centre, so the page sharpens in steps, ring by ring. Hidden under the loader until the exit. */
+    var lens=document.createElement('div'); lens.setAttribute('aria-hidden','true');
+    lens.style.cssText='position:fixed;inset:0;z-index:2147483645;pointer-events:none';
+    var BL=[22,12,6], lay=[], rim=[];
+    BL.forEach(function(b){var d=document.createElement('div');d.style.cssText='position:absolute;inset:0;-webkit-backdrop-filter:blur('+b+'px) saturate(1.05);backdrop-filter:blur('+b+'px) saturate(1.05)';lens.appendChild(d);lay.push(d)});
+    BL.forEach(function(){var r=document.createElement('div');r.style.cssText='position:absolute;left:0;top:0;border-radius:50%;opacity:0;transform:translate(-50%,-50%);'+
+      'box-shadow:0 0 0 1px rgba(255,255,255,.62),inset 0 0 0 1px rgba(20,16,10,.10),0 0 14px 1px rgba(255,236,205,.38),inset 0 0 26px 2px rgba(255,255,255,.14)';lens.appendChild(r);rim.push(r)});
+    document.body.appendChild(cover); document.body.appendChild(lens); document.body.appendChild(fr);
+    function focusPull(rate,dur){
+      var root=document.getElementById('root'), T=(dur||1.35)/(rate||1), t0=performance.now();
+      var eo=function(x){x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)}, sp=function(t,a,b){return Math.max(0,Math.min(1,(t-a)/(b-a)))};
+      if(root){root.style.transformOrigin='50% 40%';root.style.willChange='transform'}
+      (function step(now){
+        var k=Math.min(1,(now-t0)/1000/T), W=innerWidth, H=innerHeight, cx=W/2, cy=H/2, far=Math.hypot(cx,cy);
+        /* outer ring leads and races out, the inner (sharp) ring follows and slows down */
+        var R=[far*(.10+1.15*eo(sp(k,0,.62))), far*(.07+1.12*eo(sp(k,.06,.8))), far*(.04+1.12*eo(sp(k,.12,.96)))];
+        R.forEach(function(r,i){
+          var m='radial-gradient(circle at '+cx+'px '+cy+'px, transparent '+Math.max(0,r-18)+'px, #000 '+(r+22)+'px)';
+          lay[i].style.webkitMaskImage=lay[i].style.maskImage=m;
+          var e=rim[i].style; e.left=cx+'px'; e.top=cy+'px'; e.width=e.height=(2*r)+'px';
+          e.opacity=(Math.min(1,k*8)*(1-sp(k,.5+i*.12,.8+i*.1))).toFixed(3);
+        });
+        if(root)root.style.transform='scale('+(1+.05*(1-eo(k)))+')';
+        if(k<1)requestAnimationFrame(step); else { if(lens.parentNode)lens.parentNode.removeChild(lens); if(root){root.style.transform='';root.style.willChange='';root.style.transformOrigin=''} }
+      })(t0);
+    }
     window.__gdIntroPending=true;
     var revealed=false; function reveal(){ if(revealed)return; revealed=true; window.__gdIntroPending=false; dispatchEvent(new Event('gd-intro-reveal')); }
-    function gone(){ reveal(); if(cover.parentNode)cover.parentNode.removeChild(cover); if(fr.parentNode)fr.parentNode.removeChild(fr); }
+    function gone(){ reveal(); if(cover.parentNode)cover.parentNode.removeChild(cover); if(fr.parentNode)fr.parentNode.removeChild(fr); setTimeout(function(){ if(lens.parentNode)lens.parentNode.removeChild(lens); },1600); }
     addEventListener('message',function(e){
       if(e.source!==fr.contentWindow)return;
       if(e.data==='gd-intro-ready'&&cover.parentNode)cover.parentNode.removeChild(cover);
       if(e.data==='gd-intro-reveal')reveal();
       if(e.data==='gd-intro-done')gone();
+      if(e.data&&e.data.gd==='exit')focusPull(e.data.rate,e.data.dur);
     });
-    fr.src='intro.html?style='+encodeURIComponent(sty)+'&ring='+encodeURIComponent(q.get('ring')||'dots');
-    setTimeout(gone,12000); /* never block the site if something goes wrong */
+    fr.src='intro.html?style='+encodeURIComponent(sty)+'&ring='+encodeURIComponent(q.get('ring')||'glass')+(q.get('introrate')?'&rate='+encodeURIComponent(q.get('introrate')):'');
+    setTimeout(gone,12000/Math.min(1,+q.get('introrate')||1)); /* never block the site if something goes wrong */
   })();
   </script>
   <div id="root"></div>
