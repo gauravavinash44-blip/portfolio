@@ -2,6 +2,10 @@
   const { useState, useEffect, useRef, useCallback } = React;
   const e = React.createElement;
 
+  /* sizes for the Project card picture: 92vw on phones, else its width on the board at the current scale */
+  function previewSizes() {
+    return "(max-width: 700px) 92vw, " + (window.__crPreviewW || 370) + "px";
+  }
   const ASSETS = {
     profile: "./assets/profile.png",
     profileFriends: "./assets/about-friends.png",
@@ -920,9 +924,11 @@
       /* Gaurav's own Contextual Chat Assistant cover, edge to edge. No motion, no cursor tags, no tinted frame.
          WebP at three widths with a JPEG fallback, sized for the card so it loads fast on slow networks. */
       slides: null, clip: null, className: "cr-preview--fill",
-      image: "./assets/craft/case/cc-card2-960.jpg", width: 960, height: 675,
-      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-card2-640.webp 640w, ./assets/craft/case/cc-card2-960.webp 960w, ./assets/craft/case/cc-card2-1400.webp 1400w" }],
-      sizes: "(max-width: 700px) 92vw, 470px",
+      /* Pre-cut to the card's own shape and sharpened at each width, so the browser barely has to rescale
+         the small text. sizes follows the board's scale (see fit below), so each screen gets the closest file. */
+      image: "./assets/craft/case/cc-card3-760.jpg", width: 760, height: 545,
+      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-card3-340.webp 340w, ./assets/craft/case/cc-card3-380.webp 380w, ./assets/craft/case/cc-card3-440.webp 440w, ./assets/craft/case/cc-card3-520.webp 520w, ./assets/craft/case/cc-card3-680.webp 680w, ./assets/craft/case/cc-card3-760.webp 760w, ./assets/craft/case/cc-card3-880.webp 880w, ./assets/craft/case/cc-card3-1040.webp 1040w, ./assets/craft/case/cc-card3-1320.webp 1320w" }],
+      sizes: previewSizes,
       alt: "Systematic Agent, Contextual Chat Assistant, answering 10 best Indian startups",
       cursors: [],
     });
@@ -1056,6 +1062,13 @@
   /* Board: the mindset "Dashboard" screen. 5 x 3 grid of 160px cells, 23px gutters
      (892 x 526 at scale 1). The reference screenshot is this canvas at 1.258x (1610 x 1052). */
   const BOARD = { w: 892, h: 526, tw: 709, th: 709 };
+  /* The Project card's picture is 343 css px wide on the board, then scaled with the board. Tell the
+     browser that real width so it picks the file closest to the screen and doesn't blur it by rescaling. */
+  function setPreviewSizes(scale) {
+    window.__crPreviewW = Math.round(343 * scale);
+    document.querySelectorAll(".cr-preview--fill .cr-preview-shot source, .cr-preview--fill .cr-preview-shot img")
+      .forEach(function (n) { n.setAttribute("sizes", previewSizes()); });
+  }
   function useBoardScale(stageRef) {
     const [layout, setLayout] = useState(() => (window.innerWidth <= 700 ? "stack" : "grid"));
     useEffect(() => {
@@ -1080,6 +1093,7 @@
           el.style.removeProperty("--cr-board-top");
           const scale = Math.min(1.35, w / 1280, h / 836, (h - 200) / BOARD.h, (w - 120) / BOARD.w);
           el.style.setProperty("--cr-scale", Math.max(0.55, scale).toFixed(3));
+          setPreviewSizes(Math.max(0.55, scale));
           setLayout("grid");
           return;
         }
@@ -1095,6 +1109,7 @@
         el.dataset.crFit = "flow";
         if (portrait) el.dataset.crCols = "2"; else delete el.dataset.crCols;
         el.style.setProperty("--cr-scale", scale.toFixed(3));
+        setPreviewSizes(scale);
         el.style.setProperty("--cr-board-top", Math.round(top + room / 2) + "px");
         el.style.setProperty("--cr-stage-h", Math.ceil(top + boardH + bottom + room) + "px");
         setLayout(portrait ? "tablet" : "grid");

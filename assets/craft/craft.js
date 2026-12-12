@@ -530,7 +530,7 @@
           : props.sources
             /* Picture with WebP sizes and a JPEG fallback: small, sharp, and safe on any browser */
             ? h("picture", null,
-                props.sources.map(function (s) { return h("source", { key: s.type, type: s.type, srcSet: s.srcSet, sizes: props.sizes }); }),
+                props.sources.map(function (s) { return h("source", { key: s.type, type: s.type, srcSet: s.srcSet, sizes: typeof props.sizes === "function" ? props.sizes() : props.sizes }); }),
                 h("img", { src: props.image, alt: props.alt || "", width: props.width, height: props.height, decoding: "async" }))
             : h("img", { src: props.image, alt: props.alt || "" }),
         (props.cursors || []).map(function (c, i) { return h(CursorChip, Object.assign({ key: c.name, wander: (i % 2) + 1 }, c)); })),

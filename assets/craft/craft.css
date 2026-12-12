@@ -2649,15 +2649,15 @@ button.cr-skill--btn:focus-visible { outline: 2px solid #fff; outline-offset: 2p
 /* View case study pill: the same liquid glass as search and the Home / Projects switch,
    see-through with blur, a light rim and inner highlight, white type */
 .cr-preview--fill .cr-chip.cr-chip--cta {
-  background: rgba(255, 255, 255, 0.30);
+  background: rgba(60, 48, 60, 0.22);
   -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.60);
+  border: 1px solid rgba(255, 255, 255, 0.30);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     inset 0 -1px 0 rgba(255, 255, 255, 0.10),
     inset 0 0 24px rgba(255, 255, 255, 0.06),
     0 10px 30px rgba(20, 10, 30, 0.10);
-  color: var(--ink); text-shadow: none;
+  color: #fff; text-shadow: 0 1px 3px rgba(20, 10, 20, 0.22);
 }
-.cr-preview--fill .cr-chip.cr-chip--cta:hover { background: rgba(255, 255, 255, 0.46); }
-.cr-preview--fill .cr-chip.cr-chip--cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cr-preview--fill .cr-chip.cr-chip--cta:hover { background: rgba(60, 48, 60, 0.34); }
+.cr-preview--fill .cr-chip.cr-chip--cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
