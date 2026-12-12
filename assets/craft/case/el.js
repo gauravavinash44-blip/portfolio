@@ -13,7 +13,7 @@
     box.style.padding = "0";
     box.innerHTML = '<picture><source srcset="' + base + 'cc-hero-chat.webp" type="image/webp">' +
       '<img src="' + base + 'cc-hero-chat.jpg" alt="Systematic Agent answering &quot;Analyze Adobe\u2019s business, growth, and investment potential&quot; with a short summary and its sources" ' +
-      'width="1442" height="696" fetchpriority="high" decoding="async" style="background-color:#fff;border-radius:0;box-shadow:none"></picture>';
+      'width="1442" height="696" fetchpriority="high" decoding="async" style="background-color:#fff;border-radius:16px;border:1px solid rgba(0,0,0,.07);box-sizing:border-box;box-shadow:none"></picture>';
   });
 
   function fmt(el, v) {
