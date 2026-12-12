@@ -213,10 +213,14 @@ body:has(.cb-root) .cr-dimmed .cr-dim { filter: none; }
 
 /* Dashboard: no status pill. Date and arrow stay up top, the next slot settles to the bottom-left
    so the card reads top / bottom like its neighbours instead of leaving an empty band. */
-.cb-card--bare .cb-body { top: auto; bottom: 16px; }
+.cb-card--bare .cb-body { top: auto; bottom: 21px; }
+/* same insets as the Experience and Design Playground cards: 17px sides, 17px top, ~18px clear of the bottom corner */
+.cb-card--bare .cb-top { left: 17px; right: 14px; top: 14px; }
+.cb-card--bare .cb-meta { margin-top: 5px; }
 .cb-card--bare .cb-k { font-size: 24px; line-height: 27px; }
 .cb-card--bare .cb-v { font-size: 21px; line-height: 24px; }
 .cb-card--bare .cb-v small { font-size: 11px; }
 @media (max-width: 700px) {
-  .cb-card--bare .cb-body { top: auto; bottom: 18px; }
+  .cb-card--bare .cb-body { top: auto; bottom: 22px; }
+  .cb-card--bare .cb-top { left: 16px; top: 15px; }
 }
