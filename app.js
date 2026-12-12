@@ -926,8 +926,8 @@
       slides: null, clip: null, className: "cr-preview--fill",
       /* Pre-cut to the card's own shape and sharpened at each width, so the browser barely has to rescale
          the small text. sizes follows the board's scale (see fit below), so each screen gets the closest file. */
-      image: "./assets/craft/case/cc-full-760.jpg", width: 760, height: 545,
-      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-full-340.webp 340w, ./assets/craft/case/cc-full-380.webp 380w, ./assets/craft/case/cc-full-440.webp 440w, ./assets/craft/case/cc-full-520.webp 520w, ./assets/craft/case/cc-full-680.webp 680w, ./assets/craft/case/cc-full-760.webp 760w, ./assets/craft/case/cc-full-880.webp 880w, ./assets/craft/case/cc-full-1040.webp 1040w, ./assets/craft/case/cc-full-1320.webp 1320w, ./assets/craft/case/cc-full-1600.webp 1600w" }],
+      image: "./assets/craft/case/cc-v5-760.jpg", width: 760, height: 545,
+      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-v5-340.webp 340w, ./assets/craft/case/cc-v5-380.webp 380w, ./assets/craft/case/cc-v5-440.webp 440w, ./assets/craft/case/cc-v5-520.webp 520w, ./assets/craft/case/cc-v5-680.webp 680w, ./assets/craft/case/cc-v5-760.webp 760w, ./assets/craft/case/cc-v5-880.webp 880w, ./assets/craft/case/cc-v5-1040.webp 1040w, ./assets/craft/case/cc-v5-1320.webp 1320w, ./assets/craft/case/cc-v5-1600.webp 1600w" }],
       sizes: previewSizes,
       alt: "Systematic Agent, Contextual Chat Assistant, answering 10 best Indian startups",
       cursors: [],
