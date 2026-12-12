@@ -367,6 +367,13 @@
     /* the dashboard hides the status pill; drop it from the spoken name too so what's heard matches what's shown */
     var bare = !!props.hideStatus;
     if (bare && label && say.indexOf(label + ". ") === 0) say = say.slice(label.length + 2);
+    /* the dashboard can swap "Next slot" / "Book a call" for plainer words ("Let's talk") while a slot is open */
+    if (props.title && !booking && status === "open" && (st.phase === "ready" || st.phase === "loading" || st.phase === "failed")) {
+      k = props.title;
+      /* "Today" was the label; with a title in its place the day moves onto the time line */
+      if (st.phase === "ready" && today) v = h(React.Fragment, null, "Today, ", h(Time, { date: nd, tz: tz }));
+      if (props.meta) say = props.title + ", " + props.meta + ". " + say;
+    }
     return h("button", {
       type: "button",
       className: cx("cr-card cr-glass cr-agenda cb-card", "is-" + (booking ? "mine" : st.phase), "cb-card--" + status, bare && "cb-card--bare"),

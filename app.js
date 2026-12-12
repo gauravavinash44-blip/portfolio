@@ -1365,7 +1365,8 @@
       /* Date card: date, next free Cal.com slot, status. Tap grows it into the booking sheet. */
       date: () => (CB ? e(CB.AvailabilityCard, {
         config: data.availability,
-        meta: data.agenda.day.slice(0, 3) + ", " + data.agenda.meta.replace(/(\d+ \w{3})\w*/, "$1"),
+        meta: "15 min chat",
+        title: "Let's talk",
         day: data.agenda.day,
         hideStatus: true,
         onOpen: openBooking,
