@@ -2636,8 +2636,7 @@ button.cr-skill--btn:focus-visible { outline: 2px solid #fff; outline-offset: 2p
 .cr-solid.cr-preview--fill { background: #fff; }
 .cr-board .cr-preview--fill .cr-preview-shot { height: auto; bottom: 97px; }
 .cr-preview--fill .cr-chip--label { box-shadow: inset 0 0 0 1px rgba(20, 20, 40, 0.09); }
-/* Its pill is a link ("View case study →"), moved to the bottom-right of the picture so no logo in the image is covered */
-.cr-board .cr-preview--fill .cr-preview-chips { left: auto; top: auto; right: 18px; bottom: 112px; }
+/* Its pill is a link ("View case study →") in the usual top-left spot */
 .cr-preview .cr-chip--cta { text-decoration: none; cursor: pointer; box-shadow: 0 4px 14px rgba(20, 20, 40, 0.12), inset 0 0 0 1px rgba(20, 20, 40, 0.09); transition: transform .18s ease, box-shadow .18s ease; }
 .cr-preview .cr-chip--cta:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(20, 20, 40, 0.16), inset 0 0 0 1px rgba(20, 20, 40, 0.12); }
 .cr-preview .cr-chip--cta:focus-visible { outline: 2px solid var(--blue-chip-text, #3b5bdb); outline-offset: 2px; }
