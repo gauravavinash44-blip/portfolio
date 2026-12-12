@@ -2642,6 +2642,7 @@ button.cr-skill--btn:focus-visible { outline: 2px solid #fff; outline-offset: 2p
 .cr-preview .cr-chip--cta:focus-visible { outline: 2px solid var(--blue-chip-text, #3b5bdb); outline-offset: 2px; }
 
 /* Design Playground card: just its title, same size and chevron as the Experience card's header */
-.cr-team-head { position: absolute; left: 17px; right: 15px; top: 17px; height: 18px; display: flex; justify-content: space-between; align-items: center; }
-.cr-team-head .cr-team-title { position: static; font-size: 13.5px; line-height: normal; font-weight: 400; letter-spacing: -0.015em; color: var(--ink); }
-.cr-team:hover .cr-team-head .cr-mstat-link--icon { background: rgba(20, 16, 24, 0.06); }
+/* "Design Playground" is longer than "Experience", so the chevron box hugs the glyph and sits nearer the edge */
+.cr-team-head { position: absolute; left: 17px; right: 10px; top: 17px; height: 18px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.cr-team-head .cr-team-title { position: static; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: normal; font-weight: 400; letter-spacing: -0.015em; color: var(--ink); }
+.cr-team-head .cr-mstat-link--icon { flex: none; width: 12px; }
