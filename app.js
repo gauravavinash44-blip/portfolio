@@ -916,7 +916,7 @@
     S.preview = Object.assign({}, S.preview, {
       timer: null, icon: "chatSpark", tone: "blue", arrowHref: hrefs["Contextual Chat"],
       /* Visitors read a plain "Project" pill as a tag, not a button: this card's pill is a link that says what a click does */
-      label: "View case study \u2192", labelHref: hrefs["Contextual Chat"],
+      label: "View case study", labelHref: hrefs["Contextual Chat"],
       /* Gaurav's own Contextual Chat Assistant cover, edge to edge. No motion, no cursor tags, no tinted frame.
          WebP at three widths with a JPEG fallback, sized for the card so it loads fast on slow networks. */
       slides: null, clip: null, className: "cr-preview--fill",
