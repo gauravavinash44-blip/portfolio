@@ -911,14 +911,16 @@
     S.preview.href = hrefs["Contextual Chat"];
     /* Featured card on the board ("Growth Team" slot): one "Project" chip, icon well, arrow link.
        Cursor x/y are measured from the card's top-left (the preview area starts at the top). */
+    const cursorsCC = S.preview.cursors.map((c) => Object.assign({}, c, c.name === "You" ? { x: 58, y: 104 }
+      : { x: 186, y: 184, avatarSet: "./assets/craft/avatar/gaurav-bitmoji-face-96.webp 1x, ./assets/craft/avatar/gaurav-bitmoji-face-192.webp 2x" }));
     S.preview = Object.assign({}, S.preview, {
       label: "Project", timer: null, icon: "chatSpark", tone: "blue", arrowHref: hrefs["Contextual Chat"],
-      /* The assistant itself: the Systematic Agent chat panel (question + answer), cropped from the
-         interaction demo. Poster first; the muted loop starts only while the card is on screen. */
-      slides: null,
-      clip: { poster: "./assets/craft/case/chat-panel-poster.jpg", video: "./assets/craft/case/chat-panel.mp4" },
-      cursors: S.preview.cursors.map((c) => Object.assign({}, c, c.name === "You" ? { x: 58, y: 104 }
-        : { x: 186, y: 184, avatarSet: "./assets/craft/avatar/gaurav-bitmoji-face-96.webp 1x, ./assets/craft/avatar/gaurav-bitmoji-face-192.webp 2x" })),
+      /* The assistant itself: one still of the Systematic Agent chat panel (Adobe answer), edge to edge.
+         No motion, no cursor tags, no tinted frame around it. */
+      slides: null, clip: null, className: "cr-preview--fill",
+      image: "./assets/craft/case/chat-panel-card.webp",
+      alt: "Systematic Agent answering a question about Adobe, with sources",
+      cursors: [],
     });
     /* Until a visitor has opened the NDA cases, the featured card shows EasyEat, the one case anyone can
        read. Once they unlock (password, request, company link), it goes back to Contextual Chat. */
@@ -926,7 +928,8 @@
       title: "EasyEat", subtitle: "Order customization", icon: "bowl", tone: "orange",
       href: hrefs["EasyEat"], arrowHref: hrefs["EasyEat"], clip: null, slides: null,
       image: "./assets/craft/case/ee-preview.jpg", alt: "EasyEat order customization screen", badge: true,
-      cursors: S.preview.cursors.map((c) => Object.assign({}, c, c.name === "You" ? { x: 40, y: 150 } : { x: 196, y: 96 })),
+      className: null,
+      cursors: cursorsCC.map((c) => Object.assign({}, c, c.name === "You" ? { x: 40, y: 150 } : { x: 196, y: 96 })),
     });
     /* Top bar pill: rotating design notes (rendered by Craft.PhilosophyPill). Interleaved Norman, Rams, Gaurav.
        Norman and Rams lines are short paraphrases of their principles, not verbatim quotes.
