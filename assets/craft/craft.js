@@ -524,7 +524,12 @@
                   sl.label ? h("span", { className: "cr-strip-label" }, sl.label) : null,
                   h("img", { src: sl.image, alt: "" }));
               }))
-          : h("img", { src: props.image, alt: props.alt || "" }),
+          : props.sources
+            /* Picture with WebP sizes and a JPEG fallback: small, sharp, and safe on any browser */
+            ? h("picture", null,
+                props.sources.map(function (s) { return h("source", { key: s.type, type: s.type, srcSet: s.srcSet, sizes: props.sizes }); }),
+                h("img", { src: props.image, alt: props.alt || "", width: props.width, height: props.height, decoding: "async" }))
+            : h("img", { src: props.image, alt: props.alt || "" }),
         (props.cursors || []).map(function (c, i) { return h(CursorChip, Object.assign({ key: c.name, wander: (i % 2) + 1 }, c)); })),
       h("div", { className: "cr-preview-foot" + (props.avatar || props.icon ? "" : " cr-preview-foot--noavatar") },
         props.icon ? h(ProjectWell, { icon: props.icon, tone: props.tone, badge: !!props.badge })

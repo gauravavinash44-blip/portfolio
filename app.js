@@ -915,11 +915,13 @@
       : { x: 186, y: 184, avatarSet: "./assets/craft/avatar/gaurav-bitmoji-face-96.webp 1x, ./assets/craft/avatar/gaurav-bitmoji-face-192.webp 2x" }));
     S.preview = Object.assign({}, S.preview, {
       label: "Project", timer: null, icon: "chatSpark", tone: "blue", arrowHref: hrefs["Contextual Chat"],
-      /* The assistant itself: one still of the Systematic Agent chat panel (Adobe answer), edge to edge.
-         No motion, no cursor tags, no tinted frame around it. */
+      /* Gaurav's own Contextual Chat Assistant cover, edge to edge. No motion, no cursor tags, no tinted frame.
+         WebP at three widths with a JPEG fallback, sized for the card so it loads fast on slow networks. */
       slides: null, clip: null, className: "cr-preview--fill",
-      image: "./assets/craft/case/chat-panel-card.webp",
-      alt: "Systematic Agent answering a question about Adobe, with sources",
+      image: "./assets/craft/case/cc-card-960.jpg", width: 960, height: 675,
+      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-card-640.webp 640w, ./assets/craft/case/cc-card-960.webp 960w, ./assets/craft/case/cc-card-1400.webp 1400w" }],
+      sizes: "(max-width: 700px) 92vw, 470px",
+      alt: "Systematic Agent, Contextual Chat Assistant, answering 10 best Indian startups",
       cursors: [],
     });
     /* Until a visitor has opened the NDA cases, the featured card shows EasyEat, the one case anyone can
@@ -928,7 +930,7 @@
       title: "EasyEat", subtitle: "Order customization", icon: "bowl", tone: "orange",
       href: hrefs["EasyEat"], arrowHref: hrefs["EasyEat"], clip: null, slides: null,
       image: "./assets/craft/case/ee-preview.jpg", alt: "EasyEat order customization screen", badge: true,
-      className: null,
+      className: null, sources: null, sizes: null, width: null, height: null,
       cursors: cursorsCC.map((c) => Object.assign({}, c, c.name === "You" ? { x: 40, y: 150 } : { x: 196, y: 96 })),
     });
     /* Top bar pill: rotating design notes (rendered by Craft.PhilosophyPill). Interleaved Norman, Rams, Gaurav.

@@ -2630,8 +2630,9 @@ button.cr-skill--btn:focus-visible { outline: 2px solid #fff; outline-offset: 2p
 .cr-row-tag::before { content: "✦"; margin-right: 4px; font-size: 9px; }
 
 /* Contextual Chat card, still image: the picture fills the top of the card, corner to corner */
+.cr-preview--fill .cr-preview-shot picture { display: contents; }
 .cr-preview--fill .cr-preview-shot { overflow: hidden; background: #fff; }
-.cr-preview--fill .cr-preview-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.cr-preview--fill .cr-preview-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .cr-solid.cr-preview--fill { background: #fff; }
 .cr-board .cr-preview--fill .cr-preview-shot { height: auto; bottom: 97px; }
 .cr-preview--fill .cr-chip--label { box-shadow: inset 0 0 0 1px rgba(20, 20, 40, 0.09); }
