@@ -4,6 +4,18 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var io = "IntersectionObserver" in window;
 
+  /* Hero: the chat panel image replaces the old title-card motion (the unlocked page's markup is encrypted,
+     so the swap happens here). Same picture as the public preview, edge to edge, no player. */
+  [].forEach.call(document.querySelectorAll('.el-hero video[poster*="cc-motion-poster"]'), function (v) {
+    var box = v.closest(".el-card-m") || v.parentNode;
+    var base = (v.getAttribute("poster") || "").replace(/cc-motion-poster\.webp.*$/, "");
+    box.classList.remove("cm-media");
+    box.style.padding = "0";
+    box.innerHTML = '<picture><source srcset="' + base + 'cc-hero-chat.webp" type="image/webp">' +
+      '<img src="' + base + 'cc-hero-chat.jpg" alt="Systematic Agent answering &quot;Analyze Adobe\u2019s business, growth, and investment potential&quot; with a short summary and its sources" ' +
+      'width="1442" height="696" fetchpriority="high" decoding="async" style="background-color:#fff;border-radius:0;box-shadow:none"></picture>';
+  });
+
   function fmt(el, v) {
     var k = el.getAttribute("data-fmt") || "";
     if (k === "ms") { var m = Math.floor(v / 60), s = Math.round(v % 60); if (s === 60) { m++; s = 0; } return m + "m " + s + "s"; }
