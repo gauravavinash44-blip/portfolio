@@ -1377,7 +1377,7 @@
       })),
       pg: () => e(C.TeamCard, {
         title: "Design Playground",
-        subtitle: "Interface and motion studies",
+        headArrow: true,
         thumbs: [ASSETS.moov, ASSETS.spaceBetweenPoster, ASSETS.swaply],
         count: 7,
         label: "Open Design Playground, 7 personal interface and motion studies",

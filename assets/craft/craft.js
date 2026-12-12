@@ -729,8 +729,14 @@
       onDragLeave: function () { setOver(false); },
       onDrop: function (ev) { ev.preventDefault(); setOver(false); props.onDrop(ev.dataTransfer.getData("text/plain")); }
     } : {}),
-      h("span", { className: "cr-team-title" }, props.title),
-      h("span", { className: "cr-team-sub" }, over && props.dropHint ? props.dropHint : props.subtitle),
+      /* headArrow: title on its own, styled like the Experience card's header, with the same small chevron */
+      props.headArrow
+        ? h("span", { className: "cr-team-head" },
+            h("span", { className: "cr-team-title" }, props.title),
+            h("span", { className: "cr-mstat-link cr-mstat-link--icon", "aria-hidden": "true" }, h(Icon, { name: "chevron", stroke: 2 })))
+        : h("span", { className: "cr-team-title" }, props.title),
+      props.subtitle || (over && props.dropHint)
+        ? h("span", { className: "cr-team-sub" }, over && props.dropHint ? props.dropHint : props.subtitle) : null,
       h("span", { className: "cr-team-foot", "aria-hidden": "true" },
         h("span", { className: "cr-team-faces" }, (props.thumbs || []).slice(0, 3).map(function (src, i) {
           return h("img", { key: i, src: src, alt: "", decoding: "async", draggable: false });
