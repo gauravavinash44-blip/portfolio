@@ -1367,6 +1367,7 @@
         config: data.availability,
         meta: data.agenda.day.slice(0, 3) + ", " + data.agenda.meta.replace(/(\d+ \w{3})\w*/, "$1"),
         day: data.agenda.day,
+        hideStatus: true,
         onOpen: openBooking,
       }) : e(C.AgendaCard, data.agenda)),
       orb: () => e(C.ProfileOrb, Object.assign({}, data.profile, {

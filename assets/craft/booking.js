@@ -364,9 +364,12 @@
       say = label + ". Interview hours " + cfg.fallbackHours + ". " + bookAction;
     }
 
+    /* the dashboard hides the status pill; drop it from the spoken name too so what's heard matches what's shown */
+    var bare = !!props.hideStatus;
+    if (bare && label && say.indexOf(label + ". ") === 0) say = say.slice(label.length + 2);
     return h("button", {
       type: "button",
-      className: cx("cr-card cr-glass cr-agenda cb-card", "is-" + (booking ? "mine" : st.phase), "cb-card--" + status),
+      className: cx("cr-card cr-glass cr-agenda cb-card", "is-" + (booking ? "mine" : st.phase), "cb-card--" + status, bare && "cb-card--bare"),
       "data-cr-enter": "", "data-cb-card": "",
       "aria-label": say, "aria-haspopup": "dialog",
       "aria-busy": st.phase === "loading" && !booking ? "true" : undefined,
@@ -379,7 +382,7 @@
         h("span", { className: "cb-k" }, k),
         h("span", { className: "cb-v" }, v),
         sub ? h("span", { className: "cb-sub" }, sub) : null),
-      h("span", { className: "cb-status", "aria-hidden": "true" },
+      bare ? null : h("span", { className: "cb-status", "aria-hidden": "true" },
         /* the small card has no room for "Not looking right now"; the sheet and the label say it in full */
         Craft && Craft.LiveStatus ? h(Craft.LiveStatus, { className: "cb-live cb-live--" + status, label: status === "not-looking" ? "Not looking now" : label }) : label));
   }

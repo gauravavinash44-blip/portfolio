@@ -210,3 +210,11 @@ body:has(.cb-root) .cr-dimmed .cr-dim { filter: none; }
   }
   .cb-root:not(.cc-root) .cb-close { top: 14px; }
 }
+
+/* Dashboard: no status pill. Date and arrow stay up top, the next slot settles to the bottom-left
+   so the card reads top / bottom like its neighbours instead of leaving an empty band. */
+.cb-card--bare .cb-body { top: auto; bottom: 16px; }
+.cb-card--bare .cb-k, .cb-card--bare .cb-v { font-size: 21px; line-height: 23px; }
+@media (max-width: 700px) {
+  .cb-card--bare .cb-body { top: auto; bottom: 18px; }
+}
