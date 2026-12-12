@@ -918,8 +918,8 @@
       /* Gaurav's own Contextual Chat Assistant cover, edge to edge. No motion, no cursor tags, no tinted frame.
          WebP at three widths with a JPEG fallback, sized for the card so it loads fast on slow networks. */
       slides: null, clip: null, className: "cr-preview--fill",
-      image: "./assets/craft/case/cc-card-960.jpg", width: 960, height: 675,
-      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-card-640.webp 640w, ./assets/craft/case/cc-card-960.webp 960w, ./assets/craft/case/cc-card-1400.webp 1400w" }],
+      image: "./assets/craft/case/cc-card2-960.jpg", width: 960, height: 675,
+      sources: [{ type: "image/webp", srcSet: "./assets/craft/case/cc-card2-640.webp 640w, ./assets/craft/case/cc-card2-960.webp 960w, ./assets/craft/case/cc-card2-1400.webp 1400w" }],
       sizes: "(max-width: 700px) 92vw, 470px",
       alt: "Systematic Agent, Contextual Chat Assistant, answering 10 best Indian startups",
       cursors: [],
