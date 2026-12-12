@@ -508,7 +508,10 @@
   function PreviewCard(props) {
     return h("article", { className: cx("cr-card cr-solid cr-preview", props.className), "data-cr-enter": "" },
       h("div", { className: "cr-preview-chips" },
-        h(Chip, { variant: "label" }, props.label || "Live preview"),
+        /* With labelHref the pill is a real link (e.g. "View case study"), so it reads as something to click */
+        props.labelHref
+          ? h("a", { className: "cr-chip cr-chip--label cr-chip--cta", href: props.labelHref }, props.label)
+          : h(Chip, { variant: "label" }, props.label || "Live preview"),
         props.timer ? h(Chip, { variant: "timer", live: true }, props.timer) : null),
       h(props.href ? "a" : "div", { className: cx("cr-preview-shot", props.slides && "cr-preview-shot--strip"), href: props.href,
         /* with a footer arrow link, the picture stays clickable but out of the tab order */

@@ -914,7 +914,9 @@
     const cursorsCC = S.preview.cursors.map((c) => Object.assign({}, c, c.name === "You" ? { x: 58, y: 104 }
       : { x: 186, y: 184, avatarSet: "./assets/craft/avatar/gaurav-bitmoji-face-96.webp 1x, ./assets/craft/avatar/gaurav-bitmoji-face-192.webp 2x" }));
     S.preview = Object.assign({}, S.preview, {
-      label: "Project", timer: null, icon: "chatSpark", tone: "blue", arrowHref: hrefs["Contextual Chat"],
+      timer: null, icon: "chatSpark", tone: "blue", arrowHref: hrefs["Contextual Chat"],
+      /* Visitors read a plain "Project" pill as a tag, not a button: this card's pill is a link that says what a click does */
+      label: "View case study \u2192", labelHref: hrefs["Contextual Chat"],
       /* Gaurav's own Contextual Chat Assistant cover, edge to edge. No motion, no cursor tags, no tinted frame.
          WebP at three widths with a JPEG fallback, sized for the card so it loads fast on slow networks. */
       slides: null, clip: null, className: "cr-preview--fill",
@@ -930,7 +932,7 @@
       title: "EasyEat", subtitle: "Order customization", icon: "bowl", tone: "orange",
       href: hrefs["EasyEat"], arrowHref: hrefs["EasyEat"], clip: null, slides: null,
       image: "./assets/craft/case/ee-preview.jpg", alt: "EasyEat order customization screen", badge: true,
-      className: null, sources: null, sizes: null, width: null, height: null,
+      className: null, sources: null, sizes: null, width: null, height: null, label: "Project", labelHref: null,
       cursors: cursorsCC.map((c) => Object.assign({}, c, c.name === "You" ? { x: 40, y: 150 } : { x: 196, y: 96 })),
     });
     /* Top bar pill: rotating design notes (rendered by Craft.PhilosophyPill). Interleaved Norman, Rams, Gaurav.
