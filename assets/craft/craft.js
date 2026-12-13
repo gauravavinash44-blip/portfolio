@@ -509,7 +509,8 @@
     return h("article", { className: cx("cr-card cr-solid cr-preview", props.className), "data-cr-enter": "" },
       h("div", { className: "cr-preview-chips" },
         /* With labelHref the pill is a real link (e.g. "View case study"), so it reads as something to click */
-        props.labelHref
+        props.label === false ? null
+        : props.labelHref
           ? h("a", { className: "cr-chip cr-chip--label cr-chip--cta", href: props.labelHref }, props.label)
           : h(Chip, { variant: "label" }, props.label || "Live preview"),
         props.timer ? h(Chip, { variant: "timer", live: true }, props.timer) : null),
@@ -2542,7 +2543,7 @@
     var rows = [
       { title: "Contextual Chat", sub: "AI · +25% engagement", thumb: img.chat, icon: "chatSpark", tone: "blue" },
       { title: "Deal Room", sub: "B2B SaaS · +32% adoption", thumb: img.dealRoom, icon: "dealDoc", tone: "orange" },
-      { title: "Linkse", tag: "AI-built", sub: "Designed and built by me", thumb: img.link, icon: "link", tone: "pink" }
+      { title: "Linkse", sub: "Designed and built by me", thumb: img.link, icon: "link", tone: "pink" }
     ];
     return {
       topbar: {

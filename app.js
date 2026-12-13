@@ -859,6 +859,24 @@
     S.files = S.files.map((f) => (hrefs[f.title]
       ? Object.assign({}, f, { href: hrefs[f.title] })
       : Object.assign({}, f, { onClick: () => onExit("more-work") })));
+    /* Board hover peek (assets/craft/peek.js): key numbers and what a click does, kept short.
+       Numbers only from the case pages and the board's own data. */
+    const casePeeks = {
+      "Contextual Chat": { title: "Open Contextual Chat", note: "+25% session time" },
+      "Deal Room": { title: "Open Deal Room", note: "+32% deals created" },
+      "Linkse": { title: "Open Linkse", note: "Live since Oct 2026 · free for creators" },
+      "EasyEat": { title: "Open EasyEat", note: "+8.3% QR adoption in 3 weeks" },
+    };
+    window.GA_PEEKS = {
+      rows: casePeeks,
+      chat: (el) => (/EasyEat/.test(el.textContent) ? casePeeks.EasyEat : casePeeks["Contextual Chat"]),
+      exp: { title: "Open my experience", note: "5+ years in product design" },
+      date: { title: "Book a 15 min call", note: "Mon to Fri, 12:00 to 19:00 IST" },
+      orb: { title: "Open my profile", note: "Product designer, 5+ years" },
+      pg: { title: "Open Design Playground", note: "7 interface and motion studies" },
+      np: { title: "Open Resonance", note: "A playback concept for Spotify" },
+      hello: { title: "Say hello", note: "Email, LinkedIn or resume" },
+    };
     S.folders.rows = S.folders.rows.map((r) => Object.assign({}, r, { href: hrefs[r.title] }));
     S.folders.count = "View all";
     /* Projects (Craft playground component): case studies and AI works. Facts from FEATURED and the
@@ -920,7 +938,7 @@
     S.preview = Object.assign({}, S.preview, {
       timer: null, icon: "chatSpark", tone: "blue", arrowHref: hrefs["Contextual Chat"],
       /* Visitors read a plain "Project" pill as a tag, not a button: this card's pill is a link that says what a click does */
-      label: "View case study", labelHref: hrefs["Contextual Chat"],
+      label: false, labelHref: null,
       /* Gaurav's own Contextual Chat Assistant cover, edge to edge. No motion, no cursor tags, no tinted frame.
          WebP at three widths with a JPEG fallback, sized for the card so it loads fast on slow networks. */
       slides: null, clip: null, className: "cr-preview--fill",
@@ -1388,9 +1406,6 @@
       }) : e(C.AgendaCard, data.agenda)),
       orb: () => e(C.ProfileOrb, Object.assign({}, data.profile, {
         onOpen: () => setSheet({ kind: "profile" }),
-        onEdit: () => setSheet({ kind: "profile" }),
-        editIcon: "dropper",
-        editLabel: "Open profile card",
       })),
       pg: () => e(C.TeamCard, {
         title: "Design Playground",
