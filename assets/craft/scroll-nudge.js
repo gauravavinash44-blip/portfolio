@@ -9,14 +9,19 @@
   var SHOW_MS = 2800;
   var pill, tHide = 0, up = false, push = 0, touchY = null;
 
-  function onBoard(target) {
-    if (!document.querySelector(".cr-hero .cr-board")) return false;
-    if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return false;
-    return !target || !target.closest || !!target.closest(".cr-hero");
+  /* a popup counts only when it is really on screen (the site keeps some hidden in the page) */
+  function openDialog() {
+    var list = document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i], cs = getComputedStyle(d);
+      if (d.getAttribute("aria-hidden") === "true" || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) continue;
+      return true;
+    }
+    return false;
   }
-  function atEnd() {
-    var el = document.scrollingElement || document.documentElement;
-    return el.scrollTop + window.innerHeight >= el.scrollHeight - 2;
+  function onBoard(target) {
+    if (!document.querySelector(".cr-hero .cr-board") || openDialog()) return false;
+    return !target || !target.closest || !!target.closest(".cr-hero");
   }
   function make() {
     if (pill) return;
@@ -32,11 +37,25 @@
     clearTimeout(tHide);
     tHide = setTimeout(function () { up = false; pill.classList.remove("is-in"); }, SHOW_MS);
   }
-  /* a deliberate push, not one stray tick: about one wheel notch past the end */
+
+  /* the page tells us when it scrolls; that can land just before or just after the wheel event */
+  var lastScroll = -Infinity;
+  window.addEventListener("scroll", function () { lastScroll = Date.now(); }, { passive: true });  /* page scroll only; inner carousels don't count */
+
+  /* a deliberate push, not one stray tick: about one wheel notch of scrolling that moved nothing.
+     Works whether the page can't scroll at all (desktop) or has reached its end (phones). */
+  var pending = false;
   function nudge(amount, target) {
-    if (amount <= 0 || !onBoard(target) || !atEnd()) { push = 0; return; }
+    if (amount <= 0 || !onBoard(target)) { push = 0; return; }
+    var at = Date.now();
     push += amount;
-    if (push >= 60) { push = 0; show(); }
+    if (pending) return;
+    pending = true;
+    setTimeout(function () {
+      pending = false;
+      if (lastScroll > at - 120) { push = 0; return; }  /* the page scrolled: no hint */
+      if (push >= 60) { push = 0; show(); }
+    }, 180);
   }
   window.addEventListener("wheel", function (e) { nudge(e.deltaY, e.target); }, { passive: true });
   window.addEventListener("touchstart", function (e) { touchY = e.touches[0].clientY; push = 0; }, { passive: true });
