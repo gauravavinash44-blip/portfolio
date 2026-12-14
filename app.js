@@ -779,12 +779,10 @@
     img.src = "./assets/craft/wallpapers/" + id + (window.innerWidth >= 1600 || window.devicePixelRatio >= 1.5 ? "-2560" : "-1440") + ".webp";
   }
 
+  /* Every visit opens on the barley field, then the usual rotation takes over */
+  const CRAFT_WP_START = "barley";
   function readWallpaper() {
-    try {
-      const v = window.localStorage.getItem(CRAFT_WP_KEY);
-      if (CRAFT_WALLPAPERS.some((w) => w.id === v)) return v;
-    } catch (err) { /* ignore */ }
-    return CRAFT_WALLPAPERS[0].id;
+    return CRAFT_WP_START;
   }
 
   /* Profile sheet history, read from the green site's TIMELINE so both stay in step.

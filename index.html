@@ -51,7 +51,7 @@
       if(matchMedia('(prefers-reduced-motion: reduce)').matches && !q.get('intro')) return;
       sessionStorage.setItem('gd-intro-seen','1');
     }catch(e){ return; }
-    var wp='fuji'; try{var v=localStorage.getItem('ga-craft-wallpaper'); if(['fuji','dike','barley','film','meadow','streak'].indexOf(v)>-1)wp=v;}catch(e){}
+    var wp='barley'; /* every visit opens on the barley field */
     /* cover matches the intro's first frame (the blurred wallpaper), not a black screen */
     var cover=document.createElement('div'); cover.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#a9bfd6 url(./assets/craft/wallpapers/'+wp+'-blur.jpg) 48% 30%/cover no-repeat;filter:blur(6px);transform:scale(1.08)';
     var fr=document.createElement('iframe'); fr.title=''; fr.setAttribute('aria-hidden','true'); fr.tabIndex=-1;
@@ -225,7 +225,7 @@
   <script src="./assets/craft/peek.js?v=3"></script>
   <script src="./assets/craft/scroll-nudge.js?v=3"></script>
   <script src="./assets/craft/booking.js?v=5"></script>
-  <script src="./app.js?v=141"></script>
+  <script src="./app.js?v=142"></script>
   <script src="./assets/craft/case-sheet.js?v=6"></script>
   <script src="./assets/design-playground/design-playground.js?v=14"></script>
   <script src="./assets/portfolio-assistant/portfolio-assistant.js?v=7"></script>
