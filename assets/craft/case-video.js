@@ -25,6 +25,10 @@
     /* Linkse: one 2 minute overview, same as Deal Room (no switch) */
     "craft-linkse.html": { project: "Linkse", detail: "craft-linkse.html", clips: {
       short: { src: D + "lk-overview.mp4", poster: D + "lk-overview-poster.jpg", mins: 2 }
+    } },
+    /* Linkse share page: same video, and it never leaves the page */
+    "linkse.html": { project: "Linkse", detail: "linkse.html", clips: {
+      short: { src: D + "lk-overview.mp4", poster: D + "lk-overview-poster.jpg", mins: 2 }
     } }
   };
   var me = document.currentScript && document.currentScript.src;

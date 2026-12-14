@@ -40,7 +40,35 @@ export const PAGES = [
   ["wl", "craft-white-label.html"],
   ["wl", "white-label-short.html"],
   ["lk", "craft-linkse.html"],
+  // Share page for LinkedIn: the same locked Linkse case study with no links into the portfolio
+  ["lk", "linkse.html"],
 ];
+// Pages shared on their own: link-preview tags (LinkedIn and WhatsApp read these), the lock always on,
+// and "Ask on LinkedIn" in place of "Ask on WhatsApp".
+const SITE = "https://gauravavinash44-blip.github.io/portfolio/";
+const SHARE = {
+  "linkse.html": {
+    meta: `<meta name="description" content="A free link-in-bio for Indian creators. Designed and built with AI by Gaurav Avinash.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${SITE}linkse.html">
+<meta property="og:title" content="Linkse: one link for everything you share">
+<meta property="og:description" content="A free link-in-bio for Indian creators. Designed and built with AI.">
+<meta property="og:image" content="${SITE}assets/craft/case/lk-og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">`,
+    ask: { label: "Ask on LinkedIn", href: "https://www.linkedin.com/in/gauravavinash", event: "linkedin_click" },
+  },
+};
+function shareTpl(tpl, rel) {
+  const sh = SHARE[rel];
+  if (!sh) return tpl;
+  const flags = `<script>window.GA_SHARE = true; window.GA_ASK = ${JSON.stringify(sh.ask)};</script>\n`;
+  const out = tpl.replace("</title>", "</title>\n" + sh.meta)
+    .replace("&& !wall) ok = true;", "&& false) ok = true;")       // never opens on its own
+    .replace(/<script src="[^"]*assets\/craft\/access\.js/, (m) => flags + m);
+  if (out === tpl || !out.includes("GA_SHARE") || !out.includes("&& false) ok")) throw new Error("share template didn't apply for " + rel);
+  return out;
+}
 
 const NDA_BUTTON = '<button type="button" class="lk-nda" id="lk-nda" aria-haspopup="dialog">' +
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -102,7 +130,7 @@ for (const [caseId, rel] of PAGES) {
   writeFileSync(input, src);
 
   // Only the Craft case pages share the layout the preview is cut from
-  const pv = /^craft-/.test(rel) ? preview(readFileSync(priv, "utf8"), prefix) : null;
+  const pv = /^craft-|^linkse\.html$/.test(rel) ? preview(readFileSync(priv, "utf8"), prefix) : null;
   const tpl = template
     .split("{{PREVIEW_HEAD}}").join(pv ? pv.head : "")
     .split("{{PREVIEW_BODY_ATTRS}}").join(pv ? pv.attrs : "")
@@ -116,7 +144,7 @@ for (const [caseId, rel] of PAGES) {
     .split("{{COVER}}").join(prefix + c.cover)
     .split("{{ACCESS_CSS}}").join(accessCss);
   const tplPath = join(work, "template.html");
-  writeFileSync(tplPath, tpl);
+  writeFileSync(tplPath, shareTpl(tpl, rel));
 
   encrypt(work, basename(rel), pub);
   done++;

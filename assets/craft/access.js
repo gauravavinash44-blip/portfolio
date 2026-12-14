@@ -24,7 +24,7 @@
     "prototype-v6/contextual-chat.html": CC, "systematic-agent-case-study/dist/index.html": CC, "systematic-agent.html": CC,
     "craft-deal-room.html": DR, "deal-room-short.html": DR, "deal-room.html": DR, "deal-room-case-study.html": DR, "deal-room-presentation.html": DR,
     "craft-white-label.html": WL, "white-label-short.html": WL,
-    "craft-linkse.html": LK
+    "craft-linkse.html": LK, "linkse.html": LK
   };
 
   /* What a locked card shows before anyone gets in: one line each, over the blurred cover */
@@ -127,7 +127,10 @@
     return w;
   }
   /* Only when the build turns Wall of Portfolios mode on (WALL_MODE=1); otherwise everyone gets the teaser */
-  var WALL = LOCK_ON && !!CFG.wall && fromWall();
+  /* A page shared on its own (window.GA_SHARE, e.g. the Linkse LinkedIn page) always shows the lock */
+  var WALL = LOCK_ON && !!CFG.wall && (fromWall() || !!window.GA_SHARE);
+  /* Optional: that page can ask for contact on another channel instead of WhatsApp ({ label, href, event }) */
+  var ASK = window.GA_ASK && window.GA_ASK.href ? window.GA_ASK : null;
   (function autoOpen() {
     if (!LOCK_ON || !CFG.wall || WALL || !CFG.o) return;
     /* Also replaces an old saved key (old password, old company link) so those visitors get straight in */
@@ -312,7 +315,7 @@
         '<div class="gal-or">or</div>' +
         '<div class="gal-pair">' +
           '<button type="button" class="gal-btn" data-go-request>Request access</button>' +
-          '<a class="gal-btn" data-wa href="#" target="_blank" rel="noopener">Ask on WhatsApp</a>' +
+          '<a class="gal-btn" data-wa href="#" target="_blank" rel="noopener">' + esc(ASK ? ASK.label : "Ask on WhatsApp") + '</a>' +
         "</div>" +
       "</div>" +
       '<form class="gal-view gal-form gal-hidden" data-view="request" novalidate>' +
@@ -371,6 +374,7 @@
     back.addEventListener("click", goBack);
 
     function wireWa(a) {
+      if (ASK) { a.href = ASK.href; a.addEventListener("click", function () { track(ASK.event || "ask_click", {}); }); return; }
       var fill = function () { a.href = waLink(req.name.value.trim(), req.company.value.trim() || company()); };
       fill();
       a.addEventListener("click", function () { fill(); track("whatsapp_click", {}); });
@@ -425,7 +429,7 @@
         })
         .catch(function () {
           btn.disabled = false; btn.textContent = "Send and open";
-          msg.innerHTML = 'Couldn\'t send that right now. <a data-wa href="#" target="_blank" rel="noopener">Message me on WhatsApp</a> instead.';
+          msg.innerHTML = 'Couldn\'t send that right now. <a data-wa href="#" target="_blank" rel="noopener">' + (ASK ? "Message me on LinkedIn" : "Message me on WhatsApp") + '</a> instead.';
           wireWa(msg.querySelector("[data-wa]"));
         });
     });
@@ -602,8 +606,8 @@
   /* Summary video mini player on unlocked case pages (assets/craft/case-video.js decides which pages) */
   function loadCaseVideo() {
     if (document.getElementById("cv-js") || document.getElementById("lk-nda")) return;
-    if (!/(craft-contextual-chat(-detailed)?|craft-deal-room|craft-linkse)\.html$/.test(location.pathname)) return;
-    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=14"; s.defer = true;
+    if (!/(craft-contextual-chat(-detailed)?|craft-deal-room|craft-linkse|linkse)\.html$/.test(location.pathname)) return;
+    var s = document.createElement("script"); s.id = "cv-js"; s.src = ROOT + "assets/craft/case-video.js?v=15"; s.defer = true;
     document.body.appendChild(s);
   }
 
