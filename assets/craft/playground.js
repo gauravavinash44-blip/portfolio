@@ -241,7 +241,7 @@
     }
     if (it.look === "type") {
       return h(React.Fragment, null,
-        h("span", { className: "cpg-type-bg cr-wp-thumb craft-wp--" + (props.wallpaper || "fuji"), "aria-hidden": "true" }),
+        h("span", { className: "cpg-type-bg cr-wp-thumb craft-wp--" + (props.wallpaper || "barley"), "aria-hidden": "true" }),
         h(CardHead, { item: it }),
         h("span", { className: "cpg-type-poster", "aria-hidden": "true" },
           h("span", { className: "cpg-type-cap" }, "Inter, the Craft face"),
@@ -995,7 +995,7 @@
         }, panelKids),
         L.mobile ? null : navEl,
         L.mobile ? null : h("button", { type: "button", className: "cpg-pip", "aria-label": "Back to Home", title: "Back to Home", onClick: function () { closeHome(); } },
-          h("span", { className: "cpg-pip-photo cr-wp-thumb craft-wp--" + (props.wallpaper || "fuji"), "aria-hidden": "true" }),
+          h("span", { className: "cpg-pip-photo cr-wp-thumb craft-wp--" + (props.wallpaper || "barley"), "aria-hidden": "true" }),
           h("span", { className: "cpg-pip-label", "aria-hidden": "true" }, h(Icon, { name: "home", size: 14 }), "Home")),
         h("p", { className: "cr-visually-hidden", "aria-live": "polite" }, cur.title + ", " + (index + 1) + " of " + list.length));
     }

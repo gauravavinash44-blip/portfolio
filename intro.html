@@ -15,7 +15,7 @@ html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;bac
 #site .big{font:600 clamp(20px,3vw,34px) Inter;letter-spacing:-.02em}
 #loader{position:fixed;inset:0;overflow:hidden;background:#0f0e0c;will-change:transform}
 body.craft #loader{background:transparent}
-body.craft #bg{background-color:#a9bfd6}
+body.craft #bg{background-color:#7f9a5a}
 .abs{position:absolute}
 .letter{font-weight:500;line-height:1;transform:translate(-50%,-50%);white-space:nowrap;color:#fff}
 .dot{border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
@@ -76,7 +76,7 @@ const STY=q.get('style')||'glass', CRAFT=STY!=='plain';
 const RING=q.get('ring')||'glass';   /* welcome ring: dots (matches the opening) or glass */
 if(CRAFT)document.body.classList.add('craft','s-'+STY);
 /* the wallpaper this visitor will land on (same setting the dashboard reads) */
-let WP='fuji';try{const v=localStorage.getItem('ga-craft-wallpaper');if(['fuji','dike','barley','film','meadow','streak'].includes(v))WP=v}catch(e){}
+const WP='barley'; /* the site has one wallpaper now */
 /* on the comparison page (loop) there's no site underneath: show the sharp wallpaper as a stand-in */
 if(LOOP)document.documentElement.style.background=`#222 url(assets/craft/wallpapers/${WP}-1440.jpg) 48% 30%/cover no-repeat`;
 let uid=0;

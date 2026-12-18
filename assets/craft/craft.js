@@ -2541,9 +2541,9 @@
       date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now);
     } catch (e) { day = "Monday"; date = "27 April"; }
     var rows = [
-      { title: "Contextual Chat", sub: "AI · +25% engagement", thumb: img.chat, icon: "chatSpark", tone: "blue" },
-      { title: "Deal Room", sub: "B2B SaaS · +32% adoption", thumb: img.dealRoom, icon: "dealDoc", tone: "orange" },
-      { title: "Linkse", sub: "Designed and built by me", thumb: img.link, icon: "link", tone: "pink" }
+      { title: "Contextual Chat", sub: "AI assistant for investor research · +25% engagement", thumb: img.chat, icon: "chatSpark", tone: "blue" },
+      { title: "Deal Room", sub: "One place to create and track deals · +32% adoption", thumb: img.dealRoom, icon: "dealDoc", tone: "orange" },
+      { title: "Linkse", sub: "Free link-in-bio for Indian creators · built with AI", thumb: img.link, icon: "link", tone: "pink" }
     ];
     return {
       topbar: {

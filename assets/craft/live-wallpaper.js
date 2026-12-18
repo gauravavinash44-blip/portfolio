@@ -16,21 +16,10 @@
   /* Per photo. Units: displacement in fractions of photo height; speeds in noise tiles per second.
      sky.dir is the sampling offset, so clouds travel the other way ([-1, 0] = drifting right, with the wind). */
   var SCENES = {
-    fuji: {
-      veg: { amp: 0.0045, sheen: 0.06, scale: 2.2, speed: 0.09, dir: [1, 0.12] },
-      water: { amp: 0.0022, glint: 0.6, scale: 1.0, speed: 3.0 },
-      shadow: 0
-    },
     barley: {
       sky: { drift: 0.032, period: 64, morph: 0.006, dir: [-1, 0] },
       veg: { amp: 0.0065, sheen: 0.12, scale: 1.8, speed: 0.12, dir: [1, 0.18] },
       shadow: 0.07
-    },
-    dike: {
-      sky: { drift: 0.028, period: 64, morph: 0.005, dir: [-1, 0] },
-      veg: { amp: 0.0028, sheen: 0.05, scale: 3.2, speed: 0.09, dir: [1, 0.05] },
-      water: { amp: 0.0012, glint: 0.3, scale: 1.0, speed: 2.0 },
-      shadow: 0.05
     }
   };
 

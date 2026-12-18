@@ -1136,10 +1136,11 @@
   }
 
   /* Card order per layout = reading order, so Tab follows what you see */
+  /* Experience card is off the board (Dec 2026); its slot and card code stay for later */
   const BOARD_ORDER = {
-    grid: ["cases", "exp", "date", "orb", "pg", "chat", "np", "hello"],
-    tablet: ["orb", "exp", "chat", "pg", "date", "cases", "np", "hello"],
-    stack: ["orb", "chat", "cases", "exp", "pg", "date", "np", "hello"],
+    grid: ["cases", "date", "orb", "chat", "pg", "np", "hello"],
+    tablet: ["orb", "date", "chat", "cases", "np", "pg", "hello"],
+    stack: ["orb", "chat", "cases", "pg", "np", "date", "hello"],
   };
 
   /* Design Playground explorations for search: titles and order from the
