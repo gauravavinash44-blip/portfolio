@@ -754,14 +754,12 @@
   }
 
   /* Craft hero: the Mindset-style board, built from window.Craft (assets/craft/craft.js) */
+  /* One wallpaper only: the barley field. No rotation, no tap-to-change, no picker.
+     The other photos stay in assets/craft/wallpapers/ in case they come back. */
   const CRAFT_WALLPAPERS = [
-    { id: "fuji", label: "Fuji dawn" },
-    { id: "dike", label: "Dike road" },
     { id: "barley", label: "Barley field" },
-    { id: "meadow", label: "Pastel meadow" },
-    { id: "streak", label: "Blue streak" },
-    { id: "film", label: "Film blur" },
   ];
+  const CRAFT_WP_SINGLE = CRAFT_WALLPAPERS.length === 1;
   const CRAFT_WP_KEY = "ga-craft-wallpaper";
   const CRAFT_WP_HINT_KEY = "ga-craft-wp-hint";
   const CRAFT_WP_INTERVAL = 15000; /* auto shuffle, like macOS dynamic wallpapers */
@@ -1253,7 +1251,7 @@
 
     /* Auto shuffle: every 15s, paused while a sheet, the picker or the playground is open, the tab is hidden, or reduced motion is on */
     useEffect(() => {
-      if (sheet || picker || playground) return undefined;
+      if (CRAFT_WP_SINGLE || sheet || picker || playground) return undefined;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
       const id = setInterval(() => {
         if (document.hidden) return;
@@ -1266,7 +1264,7 @@
     useEffect(() => {
       let seen = false;
       try { seen = window.localStorage.getItem(CRAFT_WP_HINT_KEY) === "1"; } catch (err) { /* ignore */ }
-      if (seen) return undefined;
+      if (seen || CRAFT_WP_SINGLE) return undefined;
       const show = setTimeout(() => setHint(true), 2600);
       const hide = setTimeout(() => setHint(false), 8600);
       return () => { clearTimeout(show); clearTimeout(hide); };
@@ -1282,7 +1280,7 @@
 
     const onStageClick = (ev) => {
       if (swallowTap.current) { swallowTap.current = false; return; }
-      if (sheet || picker || playground) return;
+      if (CRAFT_WP_SINGLE || sheet || picker || playground) return;
       if (ev.target.closest && ev.target.closest(CRAFT_WP_IGNORE)) return;
       changeWallpaper(nextWallpaper(wallpaper));
     };
@@ -1371,7 +1369,7 @@
     });
     const dock = {
       actions: [
-        { icon: "image", label: "Change wallpaper", onClick: () => setPicker((p) => !p) },
+        ...(CRAFT_WP_SINGLE ? [] : [{ icon: "image", label: "Change wallpaper", onClick: () => setPicker((p) => !p) }]),
         { icon: "download", label: "Download resume", onClick: () => window.open(ASSETS.resume, "_blank", "noopener") },
         { icon: "chat", label: "Ask the portfolio assistant", accent: true, onClick: (ev) => openSearch(fromEvent(ev), "ask") },
       ],
